@@ -5,7 +5,7 @@ import { Pool } from "pg";
 const root = path.resolve(import.meta.dirname, "..");
 const dataDir = path.join(root, "data");
 const backupDir = path.join(dataDir, "recovery-backups");
-const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+const connectionString = process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL || process.env.POSTGRES_URL;
 if (!connectionString) throw new Error("DATABASE_URL or POSTGRES_URL is required.");
 
 const files = new Map([

@@ -1,6 +1,6 @@
 import { Pool, type PoolClient } from "pg";
 
-const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+const connectionString = process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL || process.env.POSTGRES_URL;
 
 declare global {
   var localplayPool: Pool | undefined;
@@ -49,7 +49,9 @@ function cacheDocument<T>(key: string, value: T) {
 
 function pool() {
   if (!connectionString) throw new Error("Durable storage is not configured.");
-  global.localplayPool ??= new Pool({ connectionString, max: 5 });
+  // Keep each serverless isolate small. Prisma Postgres and other managed
+  // providers expose a transaction pooler through DATABASE_URL_POOLED.
+  global.localplayPool ??= new Pool({ connectionString, max: 2 });
   return global.localplayPool;
 }
 

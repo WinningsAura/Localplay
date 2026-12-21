@@ -17,7 +17,8 @@
     "sync:neon-catalogs": "node --env-file=.env.local scripts/sync-neon-catalogs-to-bundled.mjs",
     "enrich:providers": "node --env-file=.env.local scripts/enrich-providers.mjs",
     "lint": "eslint",
-    "test:product-states": "node tests/productStateCoverage.mjs"
+    "test:product-states": "node tests/productStateCoverage.mjs",
+    "test:durability": "node tests/prismaDurability.mjs"
   },
   "dependencies": {
     "next": "^16.3.6",
