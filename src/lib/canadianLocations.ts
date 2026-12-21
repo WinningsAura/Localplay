@@ -1,0 +1,67 @@
+const municipalityAliases: Record<string, { municipality: string; province: string; region: string }> = {
+  ajax: { municipality: "Ajax", province: "Ontario", region: "Regional Municipality of Durham" },
+  aurora: { municipality: "Aurora", province: "Ontario", region: "Regional Municipality of York" },
+  barrie: { municipality: "Barrie", province: "Ontario", region: "Simcoe County" },
+  bradford: { municipality: "Bradford West Gwillimbury", province: "Ontario", region: "Simcoe County" },
+  "bradford west gwillimbury": { municipality: "Bradford West Gwillimbury", province: "Ontario", region: "Simcoe County" },
+  burlington: { municipality: "Burlington", province: "Ontario", region: "Regional Municipality of Halton" },
+  brampton: { municipality: "Brampton", province: "Ontario", region: "Regional Municipality of Peel" },
+  brock: { municipality: "Brock", province: "Ontario", region: "Regional Municipality of Durham" },
+  caledon: { municipality: "Caledon", province: "Ontario", region: "Regional Municipality of Peel" },
+  clarington: { municipality: "Clarington", province: "Ontario", region: "Regional Municipality of Durham" },
+  clearview: { municipality: "Clearview", province: "Ontario", region: "Simcoe County" },
+  hamilton: { municipality: "Hamilton", province: "Ontario", region: "City of Hamilton" },
+  innisfil: { municipality: "Innisfil", province: "Ontario", region: "Simcoe County" },
+  kingston: { municipality: "Kingston", province: "Ontario", region: "Frontenac" },
+  london: { municipality: "London", province: "Ontario", region: "Middlesex" },
+  windsor: { municipality: "Windsor", province: "Ontario", region: "Essex" },
+  thorold: { municipality: "Thorold", province: "Ontario", region: "Niagara" },
+  "greater sudbury": { municipality: "Greater Sudbury", province: "Ontario", region: "City of Greater Sudbury" },
+  sudbury: { municipality: "Greater Sudbury", province: "Ontario", region: "City of Greater Sudbury" },
+  tobermory: { municipality: "Northern Bruce Peninsula", province: "Ontario", region: "Bruce" },
+  "northern bruce peninsula": { municipality: "Northern Bruce Peninsula", province: "Ontario", region: "Bruce" },
+  "port hope": { municipality: "Port Hope", province: "Ontario", region: "Northumberland" },
+  "greater napanee": { municipality: "Greater Napanee", province: "Ontario", region: "Lennox and Addington" },
+  napanee: { municipality: "Greater Napanee", province: "Ontario", region: "Lennox and Addington" },
+  bowmanville: { municipality: "Clarington", province: "Ontario", region: "Regional Municipality of Durham" },
+  carlington: { municipality: "Ottawa", province: "Ontario", region: "City of Ottawa" },
+  nepean: { municipality: "Ottawa", province: "Ontario", region: "City of Ottawa" },
+  "east gwillimbury": { municipality: "East Gwillimbury", province: "Ontario", region: "Regional Municipality of York" },
+  georgina: { municipality: "Georgina", province: "Ontario", region: "Regional Municipality of York" },
+  "halton hills": { municipality: "Halton Hills", province: "Ontario", region: "Regional Municipality of Halton" },
+  king: { municipality: "King", province: "Ontario", region: "Regional Municipality of York" },
+  markham: { municipality: "Markham", province: "Ontario", region: "Regional Municipality of York" },
+  milton: { municipality: "Milton", province: "Ontario", region: "Regional Municipality of Halton" },
+  mississauga: { municipality: "Mississauga", province: "Ontario", region: "Regional Municipality of Peel" },
+  "new tecumseth": { municipality: "New Tecumseth", province: "Ontario", region: "Simcoe County" },
+  newmarket: { municipality: "Newmarket", province: "Ontario", region: "Regional Municipality of York" },
+  orillia: { municipality: "Orillia", province: "Ontario", region: "Simcoe County" },
+  oshawa: { municipality: "Oshawa", province: "Ontario", region: "Regional Municipality of Durham" },
+  oakville: { municipality: "Oakville", province: "Ontario", region: "Regional Municipality of Halton" },
+  ottawa: { municipality: "Ottawa", province: "Ontario", region: "City of Ottawa" },
+  pickering: { municipality: "Pickering", province: "Ontario", region: "Regional Municipality of Durham" },
+  penetanguishene: { municipality: "Penetanguishene", province: "Ontario", region: "Simcoe County" },
+  springwater: { municipality: "Springwater", province: "Ontario", region: "Simcoe County" },
+  "richmond hill": { municipality: "Richmond Hill", province: "Ontario", region: "Regional Municipality of York" },
+  scugog: { municipality: "Scugog", province: "Ontario", region: "Regional Municipality of Durham" },
+  scarborough: { municipality: "Toronto", province: "Ontario", region: "City of Toronto" },
+  toronto: { municipality: "Toronto", province: "Ontario", region: "City of Toronto" },
+  uxbridge: { municipality: "Uxbridge", province: "Ontario", region: "Regional Municipality of Durham" },
+  vaughan: { municipality: "Vaughan", province: "Ontario", region: "Regional Municipality of York" },
+  "wasaga beach": { municipality: "Wasaga Beach", province: "Ontario", region: "Simcoe County" },
+  whitby: { municipality: "Whitby", province: "Ontario", region: "Regional Municipality of Durham" },
+  "whitchurch-stouffville": { municipality: "Whitchurch-Stouffville", province: "Ontario", region: "Regional Municipality of York" },
+  stouffville: { municipality: "Whitchurch-Stouffville", province: "Ontario", region: "Regional Municipality of York" },
+  brossard: { municipality: "Brossard", province: "Quebec", region: "Montérégie" },
+  "la prairie": { municipality: "La Prairie", province: "Quebec", region: "Montérégie" },
+};
+
+function normalized(value = "") { return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("en-CA"); }
+export function canadianLocation(municipality = "", province = "", suppliedRegion = "") {
+  const known = municipalityAliases[normalized(municipality)];
+  if (known) return known;
+  const cleanedMunicipality = municipality.trim().replace(/\b\p{L}/gu, (letter) => letter.toLocaleUpperCase("en-CA"));
+  const cleanedProvince = /^qc$/i.test(province.trim()) ? "Quebec" : province.trim().replace(/\b\p{L}/gu, (letter) => letter.toLocaleUpperCase("en-CA"));
+  const invalid = !cleanedMunicipality || /^(?:space|ontario|canada)$/i.test(cleanedMunicipality);
+  return { municipality: invalid ? "Needs location review" : cleanedMunicipality, province: cleanedProvince || "Province unresolved", region: suppliedRegion.trim() || "Region unresolved" };
+}

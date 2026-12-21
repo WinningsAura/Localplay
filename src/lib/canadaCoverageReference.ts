@@ -1,0 +1,36 @@
+export const censusSubdivisionReference = {
+  year: 2021,
+  source: "Statistics Canada, Census of Population, 2021, Dictionary table 1.1",
+  sourceUrl: "https://www12.statcan.gc.ca/census-recensement/2021/ref/dict/tab/index-eng.cfm?ID=T1_1",
+  total: 5161,
+  provinces: {
+    "Newfoundland and Labrador": 372,
+    "Prince Edward Island": 98,
+    "Nova Scotia": 95,
+    "New Brunswick": 266,
+    Quebec: 1282,
+    Ontario: 577,
+    Manitoba: 239,
+    Saskatchewan: 951,
+    Alberta: 423,
+    "British Columbia": 751,
+    Yukon: 35,
+    "Northwest Territories": 41,
+    Nunavut: 31,
+  } as Record<string, number>,
+  regions: {
+    Ontario: {
+      "Regional Municipality of York": 9,
+      "Regional Municipality of Durham": 8,
+      "Regional Municipality of Halton": 4,
+      "Regional Municipality of Peel": 3,
+      "City of Toronto": 1,
+      "Simcoe County": 18,
+      "City of Hamilton": 1,
+      "City of Ottawa": 1,
+    },
+    Quebec: {
+      "Montérégie": 148,
+    },
+  } as Record<string, Record<string, number>>,
+};

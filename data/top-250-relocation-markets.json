@@ -1,0 +1,1752 @@
+[
+  {
+    "province": "Ontario",
+    "region": "Toronto, Census division (CDR)",
+    "location": "Toronto",
+    "newResidentsOneYear": 92845,
+    "rank": 1
+  },
+  {
+    "province": "Quebec",
+    "region": "Montr�al, Territoire �quivalent (T�)",
+    "location": "Montréal",
+    "newResidentsOneYear": 59790,
+    "rank": 2
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No.  6, Census division (CDR)",
+    "location": "Calgary",
+    "newResidentsOneYear": 42925,
+    "rank": 3
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Vancouver",
+    "newResidentsOneYear": 39000,
+    "rank": 4
+  },
+  {
+    "province": "Ontario",
+    "region": "Ottawa, Census division (CDR)",
+    "location": "Ottawa",
+    "newResidentsOneYear": 37060,
+    "rank": 5
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 11, Census division (CDR)",
+    "location": "Edmonton",
+    "newResidentsOneYear": 34075,
+    "rank": 6
+  },
+  {
+    "province": "Ontario",
+    "region": "Peel, Regional municipality (RM)",
+    "location": "Mississauga",
+    "newResidentsOneYear": 32795,
+    "rank": 7
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Surrey",
+    "newResidentsOneYear": 27530,
+    "rank": 8
+  },
+  {
+    "province": "Ontario",
+    "region": "Peel, Regional municipality (RM)",
+    "location": "Brampton",
+    "newResidentsOneYear": 25660,
+    "rank": 9
+  },
+  {
+    "province": "Ontario",
+    "region": "Hamilton, Census division (CDR)",
+    "location": "Hamilton",
+    "newResidentsOneYear": 24685,
+    "rank": 10
+  },
+  {
+    "province": "Manitoba",
+    "region": "Division No. 11, Census division (CDR)",
+    "location": "Winnipeg",
+    "newResidentsOneYear": 21780,
+    "rank": 11
+  },
+  {
+    "province": "Ontario",
+    "region": "Middlesex, County (CTY)",
+    "location": "London",
+    "newResidentsOneYear": 20775,
+    "rank": 12
+  },
+  {
+    "province": "Nova Scotia",
+    "region": "Halifax, County (CTY)",
+    "location": "Halifax",
+    "newResidentsOneYear": 20080,
+    "rank": 13
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Burnaby",
+    "newResidentsOneYear": 19010,
+    "rank": 14
+  },
+  {
+    "province": "Quebec",
+    "region": "Qu�bec, Territoire �quivalent (T�)",
+    "location": "Québec",
+    "newResidentsOneYear": 16875,
+    "rank": 15
+  },
+  {
+    "province": "Ontario",
+    "region": "York, Regional municipality (RM)",
+    "location": "Markham",
+    "newResidentsOneYear": 15790,
+    "rank": 16
+  },
+  {
+    "province": "Quebec",
+    "region": "Laval, Territoire �quivalent (T�)",
+    "location": "Laval",
+    "newResidentsOneYear": 15770,
+    "rank": 17
+  },
+  {
+    "province": "Ontario",
+    "region": "Halton, Regional municipality (RM)",
+    "location": "Oakville",
+    "newResidentsOneYear": 15180,
+    "rank": 18
+  },
+  {
+    "province": "Ontario",
+    "region": "Waterloo, Regional municipality (RM)",
+    "location": "Kitchener",
+    "newResidentsOneYear": 14875,
+    "rank": 19
+  },
+  {
+    "province": "Quebec",
+    "region": "Longueuil, Territoire �quivalent (T�)",
+    "location": "Longueuil",
+    "newResidentsOneYear": 13860,
+    "rank": 20
+  },
+  {
+    "province": "Quebec",
+    "region": "Gatineau, Territoire �quivalent (T�)",
+    "location": "Gatineau",
+    "newResidentsOneYear": 12720,
+    "rank": 21
+  },
+  {
+    "province": "Ontario",
+    "region": "York, Regional municipality (RM)",
+    "location": "Vaughan",
+    "newResidentsOneYear": 12560,
+    "rank": 22
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Richmond",
+    "newResidentsOneYear": 12160,
+    "rank": 23
+  },
+  {
+    "province": "Ontario",
+    "region": "Durham, Regional municipality (RM)",
+    "location": "Oshawa",
+    "newResidentsOneYear": 11640,
+    "rank": 24
+  },
+  {
+    "province": "Saskatchewan",
+    "region": "Division No. 11, Census division (CDR)",
+    "location": "Saskatoon",
+    "newResidentsOneYear": 11245,
+    "rank": 25
+  },
+  {
+    "province": "Ontario",
+    "region": "Simcoe, County (CTY)",
+    "location": "Barrie",
+    "newResidentsOneYear": 10780,
+    "rank": 26
+  },
+  {
+    "province": "Ontario",
+    "region": "York, Regional municipality (RM)",
+    "location": "Richmond Hill",
+    "newResidentsOneYear": 10675,
+    "rank": 27
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Coquitlam",
+    "newResidentsOneYear": 10390,
+    "rank": 28
+  },
+  {
+    "province": "Ontario",
+    "region": "Halton, Regional municipality (RM)",
+    "location": "Burlington",
+    "newResidentsOneYear": 10275,
+    "rank": 29
+  },
+  {
+    "province": "British Columbia",
+    "region": "Central Okanagan, Regional district (RD)",
+    "location": "Kelowna",
+    "newResidentsOneYear": 10065,
+    "rank": 30
+  },
+  {
+    "province": "Ontario",
+    "region": "Waterloo, Regional municipality (RM)",
+    "location": "Waterloo",
+    "newResidentsOneYear": 9740,
+    "rank": 31
+  },
+  {
+    "province": "Ontario",
+    "region": "Halton, Regional municipality (RM)",
+    "location": "Milton",
+    "newResidentsOneYear": 9670,
+    "rank": 32
+  },
+  {
+    "province": "Ontario",
+    "region": "Durham, Regional municipality (RM)",
+    "location": "Whitby",
+    "newResidentsOneYear": 9035,
+    "rank": 33
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Langley",
+    "newResidentsOneYear": 8770,
+    "rank": 34
+  },
+  {
+    "province": "Ontario",
+    "region": "Essex, County (CTY)",
+    "location": "Windsor",
+    "newResidentsOneYear": 8670,
+    "rank": 35
+  },
+  {
+    "province": "British Columbia",
+    "region": "Fraser Valley, Regional district (RD)",
+    "location": "Abbotsford",
+    "newResidentsOneYear": 8640,
+    "rank": 36
+  },
+  {
+    "province": "Ontario",
+    "region": "Waterloo, Regional municipality (RM)",
+    "location": "Cambridge",
+    "newResidentsOneYear": 8500,
+    "rank": 37
+  },
+  {
+    "province": "Ontario",
+    "region": "Wellington, County (CTY)",
+    "location": "Guelph",
+    "newResidentsOneYear": 8445,
+    "rank": 38
+  },
+  {
+    "province": "Ontario",
+    "region": "Frontenac, County (CTY)",
+    "location": "Kingston",
+    "newResidentsOneYear": 8170,
+    "rank": 39
+  },
+  {
+    "province": "Saskatchewan",
+    "region": "Division No.  6, Census division (CDR)",
+    "location": "Regina",
+    "newResidentsOneYear": 8070,
+    "rank": 40
+  },
+  {
+    "province": "Quebec",
+    "region": "Sherbrooke, Territoire �quivalent (T�)",
+    "location": "Sherbrooke",
+    "newResidentsOneYear": 7970,
+    "rank": 41
+  },
+  {
+    "province": "Ontario",
+    "region": "Durham, Regional municipality (RM)",
+    "location": "Ajax",
+    "newResidentsOneYear": 7335,
+    "rank": 42
+  },
+  {
+    "province": "Ontario",
+    "region": "Niagara, Regional municipality (RM)",
+    "location": "St. Catharines",
+    "newResidentsOneYear": 7150,
+    "rank": 43
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "New Westminster",
+    "newResidentsOneYear": 7135,
+    "rank": 44
+  },
+  {
+    "province": "Quebec",
+    "region": "Les Moulins, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Terrebonne",
+    "newResidentsOneYear": 6845,
+    "rank": 45
+  },
+  {
+    "province": "British Columbia",
+    "region": "Capital, Regional district (RD)",
+    "location": "Victoria",
+    "newResidentsOneYear": 6580,
+    "rank": 46
+  },
+  {
+    "province": "Ontario",
+    "region": "Durham, Regional municipality (RM)",
+    "location": "Clarington",
+    "newResidentsOneYear": 6350,
+    "rank": 47
+  },
+  {
+    "province": "Quebec",
+    "region": "L�vis, Territoire �quivalent (T�)",
+    "location": "Lévis",
+    "newResidentsOneYear": 6335,
+    "rank": 48
+  },
+  {
+    "province": "Ontario",
+    "region": "Brant, Census division (CDR)",
+    "location": "Brantford",
+    "newResidentsOneYear": 6270,
+    "rank": 49
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Delta",
+    "newResidentsOneYear": 6250,
+    "rank": 50
+  },
+  {
+    "province": "Quebec",
+    "region": "La Rivi�re-du-Nord, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Jérôme",
+    "newResidentsOneYear": 6115,
+    "rank": 51
+  },
+  {
+    "province": "British Columbia",
+    "region": "Nanaimo, Regional district (RD)",
+    "location": "Nanaimo",
+    "newResidentsOneYear": 6045,
+    "rank": 52
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Maple Ridge",
+    "newResidentsOneYear": 6005,
+    "rank": 53
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No.  6, Census division (CDR)",
+    "location": "Airdrie",
+    "newResidentsOneYear": 5940,
+    "rank": 54
+  },
+  {
+    "province": "New Brunswick",
+    "region": "Westmorland, County (CT)",
+    "location": "Moncton",
+    "newResidentsOneYear": 5795,
+    "rank": 55
+  },
+  {
+    "province": "Quebec",
+    "region": "Longueuil, Territoire �quivalent (T�)",
+    "location": "Brossard",
+    "newResidentsOneYear": 5755,
+    "rank": 56
+  },
+  {
+    "province": "British Columbia",
+    "region": "Fraser Valley, Regional district (RD)",
+    "location": "Chilliwack",
+    "newResidentsOneYear": 5730,
+    "rank": 57
+  },
+  {
+    "province": "Ontario",
+    "region": "York, Regional municipality (RM)",
+    "location": "Newmarket",
+    "newResidentsOneYear": 5660,
+    "rank": 58
+  },
+  {
+    "province": "British Columbia",
+    "region": "Capital, Regional district (RD)",
+    "location": "Saanich",
+    "newResidentsOneYear": 5650,
+    "rank": 59
+  },
+  {
+    "province": "Quebec",
+    "region": "Francheville, Census division (CDR)",
+    "location": "Trois-Rivières",
+    "newResidentsOneYear": 5405,
+    "rank": 60
+  },
+  {
+    "province": "Ontario",
+    "region": "Durham, Regional municipality (RM)",
+    "location": "Pickering",
+    "newResidentsOneYear": 5175,
+    "rank": 61
+  },
+  {
+    "province": "Ontario",
+    "region": "Niagara, Regional municipality (RM)",
+    "location": "Niagara Falls",
+    "newResidentsOneYear": 5165,
+    "rank": 62
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No.  2, Census division (CDR)",
+    "location": "Lethbridge",
+    "newResidentsOneYear": 5140,
+    "rank": 63
+  },
+  {
+    "province": "Ontario",
+    "region": "Peel, Regional municipality (RM)",
+    "location": "Caledon",
+    "newResidentsOneYear": 4935,
+    "rank": 64
+  },
+  {
+    "province": "Quebec",
+    "region": "Mirabel, Territoire �quivalent (T�)",
+    "location": "Mirabel",
+    "newResidentsOneYear": 4775,
+    "rank": 65
+  },
+  {
+    "province": "Quebec",
+    "region": "Le Haut-Richelieu, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Jean-sur-Richelieu",
+    "newResidentsOneYear": 4745,
+    "rank": 66
+  },
+  {
+    "province": "British Columbia",
+    "region": "Thompson-Nicola, Regional district (RD)",
+    "location": "Kamloops",
+    "newResidentsOneYear": 4600,
+    "rank": 67
+  },
+  {
+    "province": "Newfoundland and Labrador",
+    "region": "Division No.  1, Census division (CDR)",
+    "location": "St. John's",
+    "newResidentsOneYear": 4575,
+    "rank": 68
+  },
+  {
+    "province": "Ontario",
+    "region": "Greater Sudbury / Grand Sudbury, Census division (CDR)",
+    "location": "Greater Sudbury / Grand Sudbury",
+    "newResidentsOneYear": 4520,
+    "rank": 69
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No.  8, Census division (CDR)",
+    "location": "Red Deer",
+    "newResidentsOneYear": 4430,
+    "rank": 70
+  },
+  {
+    "province": "Ontario",
+    "region": "York, Regional municipality (RM)",
+    "location": "Aurora",
+    "newResidentsOneYear": 4375,
+    "rank": 71
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "North Vancouver",
+    "newResidentsOneYear": 4285,
+    "rank": 72
+  },
+  {
+    "province": "Quebec",
+    "region": "L'Assomption, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Repentigny",
+    "newResidentsOneYear": 4205,
+    "rank": 73
+  },
+  {
+    "province": "Quebec",
+    "region": "Th�r�se-De Blainville, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Blainville",
+    "newResidentsOneYear": 4090,
+    "rank": 74
+  },
+  {
+    "province": "Ontario",
+    "region": "Kawartha Lakes, Census division (CDR)",
+    "location": "Kawartha Lakes",
+    "newResidentsOneYear": 4065,
+    "rank": 75
+  },
+  {
+    "province": "Ontario",
+    "region": "Simcoe, County (CTY)",
+    "location": "Innisfil",
+    "newResidentsOneYear": 4045,
+    "rank": 76
+  },
+  {
+    "province": "Ontario",
+    "region": "Peterborough, County (CTY)",
+    "location": "Peterborough",
+    "newResidentsOneYear": 3970,
+    "rank": 77
+  },
+  {
+    "province": "New Brunswick",
+    "region": "York, County (CT)",
+    "location": "Fredericton",
+    "newResidentsOneYear": 3810,
+    "rank": 78
+  },
+  {
+    "province": "Quebec",
+    "region": "Le Saguenay-et-son-Fjord, Census division (CDR)",
+    "location": "Saguenay",
+    "newResidentsOneYear": 3755,
+    "rank": 79
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 11, Census division (CDR)",
+    "location": "Strathcona County",
+    "newResidentsOneYear": 3710,
+    "rank": 80
+  },
+  {
+    "province": "British Columbia",
+    "region": "Capital, Regional district (RD)",
+    "location": "Langford",
+    "newResidentsOneYear": 3675,
+    "rank": 81
+  },
+  {
+    "province": "Ontario",
+    "region": "Oxford, County (CTY)",
+    "location": "Woodstock",
+    "newResidentsOneYear": 3660,
+    "rank": 82
+  },
+  {
+    "province": "Ontario",
+    "region": "Chatham-Kent, Census division (CDR)",
+    "location": "Chatham-Kent",
+    "newResidentsOneYear": 3540,
+    "rank": 83
+  },
+  {
+    "province": "Ontario",
+    "region": "Haldimand-Norfolk, Census division (CDR)",
+    "location": "Norfolk County",
+    "newResidentsOneYear": 3540,
+    "rank": 84
+  },
+  {
+    "province": "Ontario",
+    "region": "Hastings, County (CTY)",
+    "location": "Quinte West",
+    "newResidentsOneYear": 3520,
+    "rank": 85
+  },
+  {
+    "province": "Ontario",
+    "region": "Halton, Regional municipality (RM)",
+    "location": "Halton Hills",
+    "newResidentsOneYear": 3495,
+    "rank": 86
+  },
+  {
+    "province": "Ontario",
+    "region": "Simcoe, County (CTY)",
+    "location": "Bradford West Gwillimbury",
+    "newResidentsOneYear": 3460,
+    "rank": 87
+  },
+  {
+    "province": "Ontario",
+    "region": "Hastings, County (CTY)",
+    "location": "Belleville",
+    "newResidentsOneYear": 3455,
+    "rank": 88
+  },
+  {
+    "province": "Ontario",
+    "region": "Niagara, Regional municipality (RM)",
+    "location": "Welland",
+    "newResidentsOneYear": 3425,
+    "rank": 89
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Port Coquitlam",
+    "newResidentsOneYear": 3365,
+    "rank": 90
+  },
+  {
+    "province": "Quebec",
+    "region": "Drummond, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Drummondville",
+    "newResidentsOneYear": 3345,
+    "rank": 91
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 11, Census division (CDR)",
+    "location": "St. Albert",
+    "newResidentsOneYear": 3345,
+    "rank": 92
+  },
+  {
+    "province": "Quebec",
+    "region": "Les Moulins, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Mascouche",
+    "newResidentsOneYear": 3330,
+    "rank": 93
+  },
+  {
+    "province": "British Columbia",
+    "region": "North Okanagan, Regional district (RD)",
+    "location": "Vernon",
+    "newResidentsOneYear": 3265,
+    "rank": 94
+  },
+  {
+    "province": "Quebec",
+    "region": "Vaudreuil-Soulanges, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Vaudreuil-Dorion",
+    "newResidentsOneYear": 3250,
+    "rank": 95
+  },
+  {
+    "province": "New Brunswick",
+    "region": "Saint John, County (CT)",
+    "location": "Saint John",
+    "newResidentsOneYear": 3205,
+    "rank": 96
+  },
+  {
+    "province": "Quebec",
+    "region": "La Haute-Yamaska, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Granby",
+    "newResidentsOneYear": 3140,
+    "rank": 97
+  },
+  {
+    "province": "Ontario",
+    "region": "York, Regional municipality (RM)",
+    "location": "Whitchurch-Stouffville",
+    "newResidentsOneYear": 3125,
+    "rank": 98
+  },
+  {
+    "province": "Ontario",
+    "region": "Brant, Census division (CDR)",
+    "location": "Brant",
+    "newResidentsOneYear": 3085,
+    "rank": 99
+  },
+  {
+    "province": "Ontario",
+    "region": "York, Regional municipality (RM)",
+    "location": "East Gwillimbury",
+    "newResidentsOneYear": 3080,
+    "rank": 100
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "West Vancouver",
+    "newResidentsOneYear": 3020,
+    "rank": 101
+  },
+  {
+    "province": "Ontario",
+    "region": "Simcoe, County (CTY)",
+    "location": "New Tecumseth",
+    "newResidentsOneYear": 2910,
+    "rank": 102
+  },
+  {
+    "province": "Ontario",
+    "region": "Thunder Bay, District (DIS)",
+    "location": "Thunder Bay",
+    "newResidentsOneYear": 2885,
+    "rank": 103
+  },
+  {
+    "province": "Ontario",
+    "region": "Simcoe, County (CTY)",
+    "location": "Wasaga Beach",
+    "newResidentsOneYear": 2875,
+    "rank": 104
+  },
+  {
+    "province": "Ontario",
+    "region": "York, Regional municipality (RM)",
+    "location": "Georgina",
+    "newResidentsOneYear": 2840,
+    "rank": 105
+  },
+  {
+    "province": "Ontario",
+    "region": "Lambton, County (CTY)",
+    "location": "Sarnia",
+    "newResidentsOneYear": 2760,
+    "rank": 106
+  },
+  {
+    "province": "Ontario",
+    "region": "Niagara, Regional municipality (RM)",
+    "location": "Thorold",
+    "newResidentsOneYear": 2760,
+    "rank": 107
+  },
+  {
+    "province": "British Columbia",
+    "region": "Okanagan-Similkameen, Regional district (RD)",
+    "location": "Penticton",
+    "newResidentsOneYear": 2745,
+    "rank": 108
+  },
+  {
+    "province": "Ontario",
+    "region": "Haldimand-Norfolk, Census division (CDR)",
+    "location": "Haldimand County",
+    "newResidentsOneYear": 2720,
+    "rank": 109
+  },
+  {
+    "province": "Prince Edward Island",
+    "region": "Queens, County (CTY)",
+    "location": "Charlottetown",
+    "newResidentsOneYear": 2715,
+    "rank": 110
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No.  1, Census division (CDR)",
+    "location": "Medicine Hat",
+    "newResidentsOneYear": 2690,
+    "rank": 111
+  },
+  {
+    "province": "Quebec",
+    "region": "Les Maskoutains, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Hyacinthe",
+    "newResidentsOneYear": 2690,
+    "rank": 112
+  },
+  {
+    "province": "Quebec",
+    "region": "Roussillon, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Châteauguay",
+    "newResidentsOneYear": 2680,
+    "rank": 113
+  },
+  {
+    "province": "British Columbia",
+    "region": "Fraser-Fort George, Regional district (RD)",
+    "location": "Prince George",
+    "newResidentsOneYear": 2615,
+    "rank": 114
+  },
+  {
+    "province": "Ontario",
+    "region": "Simcoe, County (CTY)",
+    "location": "Orillia",
+    "newResidentsOneYear": 2605,
+    "rank": 115
+  },
+  {
+    "province": "British Columbia",
+    "region": "Fraser Valley, Regional district (RD)",
+    "location": "Mission",
+    "newResidentsOneYear": 2600,
+    "rank": 116
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Metro Vancouver A",
+    "newResidentsOneYear": 2565,
+    "rank": 117
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Port Moody",
+    "newResidentsOneYear": 2565,
+    "rank": 118
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 11, Census division (CDR)",
+    "location": "Spruce Grove",
+    "newResidentsOneYear": 2560,
+    "rank": 119
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 19, Census division (CDR)",
+    "location": "Grande Prairie",
+    "newResidentsOneYear": 2550,
+    "rank": 120
+  },
+  {
+    "province": "British Columbia",
+    "region": "Central Okanagan, Regional district (RD)",
+    "location": "West Kelowna",
+    "newResidentsOneYear": 2545,
+    "rank": 121
+  },
+  {
+    "province": "Manitoba",
+    "region": "Division No.  7, Census division (CDR)",
+    "location": "Brandon",
+    "newResidentsOneYear": 2530,
+    "rank": 122
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 16, Census division (CDR)",
+    "location": "Wood Buffalo",
+    "newResidentsOneYear": 2530,
+    "rank": 123
+  },
+  {
+    "province": "Ontario",
+    "region": "Nipissing, District (DIS)",
+    "location": "North Bay",
+    "newResidentsOneYear": 2520,
+    "rank": 124
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No.  6, Census division (CDR)",
+    "location": "Cochrane",
+    "newResidentsOneYear": 2485,
+    "rank": 125
+  },
+  {
+    "province": "British Columbia",
+    "region": "Squamish-Lillooet, Regional district (RD)",
+    "location": "Squamish",
+    "newResidentsOneYear": 2420,
+    "rank": 126
+  },
+  {
+    "province": "Nova Scotia",
+    "region": "Cape Breton, County (CTY)",
+    "location": "Cape Breton",
+    "newResidentsOneYear": 2380,
+    "rank": 127
+  },
+  {
+    "province": "Ontario",
+    "region": "Niagara, Regional municipality (RM)",
+    "location": "Grimsby",
+    "newResidentsOneYear": 2305,
+    "rank": 128
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 11, Census division (CDR)",
+    "location": "Leduc",
+    "newResidentsOneYear": 2300,
+    "rank": 129
+  },
+  {
+    "province": "Quebec",
+    "region": "Th�r�se-De Blainville, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Sainte-Thérèse",
+    "newResidentsOneYear": 2300,
+    "rank": 130
+  },
+  {
+    "province": "Quebec",
+    "region": "Beauharnois-Salaberry, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Salaberry-de-Valleyfield",
+    "newResidentsOneYear": 2275,
+    "rank": 131
+  },
+  {
+    "province": "Ontario",
+    "region": "Elgin, County (CTY)",
+    "location": "St. Thomas",
+    "newResidentsOneYear": 2275,
+    "rank": 132
+  },
+  {
+    "province": "Quebec",
+    "region": "Th�r�se-De Blainville, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Boisbriand",
+    "newResidentsOneYear": 2255,
+    "rank": 133
+  },
+  {
+    "province": "Ontario",
+    "region": "Simcoe, County (CTY)",
+    "location": "Essa",
+    "newResidentsOneYear": 2240,
+    "rank": 134
+  },
+  {
+    "province": "Quebec",
+    "region": "Shawinigan, Territoire �quivalent (T�)",
+    "location": "Shawinigan",
+    "newResidentsOneYear": 2240,
+    "rank": 135
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No.  6, Census division (CDR)",
+    "location": "Okotoks",
+    "newResidentsOneYear": 2190,
+    "rank": 136
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "White Rock",
+    "newResidentsOneYear": 2185,
+    "rank": 137
+  },
+  {
+    "province": "British Columbia",
+    "region": "Cowichan Valley, Regional district (RD)",
+    "location": "North Cowichan",
+    "newResidentsOneYear": 2180,
+    "rank": 138
+  },
+  {
+    "province": "British Columbia",
+    "region": "Comox Valley, Regional district (RD)",
+    "location": "Courtenay",
+    "newResidentsOneYear": 2170,
+    "rank": 139
+  },
+  {
+    "province": "Ontario",
+    "region": "Wellington, County (CTY)",
+    "location": "Centre Wellington",
+    "newResidentsOneYear": 2140,
+    "rank": 140
+  },
+  {
+    "province": "Quebec",
+    "region": "Deux-Montagnes, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Eustache",
+    "newResidentsOneYear": 2135,
+    "rank": 141
+  },
+  {
+    "province": "Ontario",
+    "region": "Simcoe, County (CTY)",
+    "location": "Collingwood",
+    "newResidentsOneYear": 2125,
+    "rank": 142
+  },
+  {
+    "province": "Ontario",
+    "region": "Dufferin, County (CTY)",
+    "location": "Orangeville",
+    "newResidentsOneYear": 2075,
+    "rank": 143
+  },
+  {
+    "province": "Ontario",
+    "region": "Algoma, District (DIS)",
+    "location": "Sault Ste. Marie",
+    "newResidentsOneYear": 2060,
+    "rank": 144
+  },
+  {
+    "province": "Ontario",
+    "region": "Stormont, Dundas and Glengarry, United counties (UC)",
+    "location": "Cornwall",
+    "newResidentsOneYear": 2045,
+    "rank": 145
+  },
+  {
+    "province": "Quebec",
+    "region": "Montcalm, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Lin--Laurentides",
+    "newResidentsOneYear": 2045,
+    "rank": 146
+  },
+  {
+    "province": "New Brunswick",
+    "region": "Westmorland, County (CT)",
+    "location": "Dieppe",
+    "newResidentsOneYear": 2015,
+    "rank": 147
+  },
+  {
+    "province": "Ontario",
+    "region": "Perth, County (CTY)",
+    "location": "Stratford",
+    "newResidentsOneYear": 1960,
+    "rank": 148
+  },
+  {
+    "province": "Quebec",
+    "region": "La Vall�e-du-Richelieu, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Chambly",
+    "newResidentsOneYear": 1955,
+    "rank": 149
+  },
+  {
+    "province": "British Columbia",
+    "region": "Strathcona, Regional district (RD)",
+    "location": "Campbell River",
+    "newResidentsOneYear": 1950,
+    "rank": 150
+  },
+  {
+    "province": "Ontario",
+    "region": "Niagara, Regional municipality (RM)",
+    "location": "Fort Erie",
+    "newResidentsOneYear": 1935,
+    "rank": 151
+  },
+  {
+    "province": "Ontario",
+    "region": "Niagara, Regional municipality (RM)",
+    "location": "Lincoln",
+    "newResidentsOneYear": 1930,
+    "rank": 152
+  },
+  {
+    "province": "Quebec",
+    "region": "Roussillon, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Constant",
+    "newResidentsOneYear": 1930,
+    "rank": 153
+  },
+  {
+    "province": "Quebec",
+    "region": "Arthabaska, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Victoriaville",
+    "newResidentsOneYear": 1925,
+    "rank": 154
+  },
+  {
+    "province": "Saskatchewan",
+    "region": "Division No. 15, Census division (CDR)",
+    "location": "Prince Albert",
+    "newResidentsOneYear": 1915,
+    "rank": 155
+  },
+  {
+    "province": "Quebec",
+    "region": "Roussillon, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Candiac",
+    "newResidentsOneYear": 1890,
+    "rank": 156
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No.  6, Census division (CDR)",
+    "location": "Rocky View County",
+    "newResidentsOneYear": 1890,
+    "rank": 157
+  },
+  {
+    "province": "Quebec",
+    "region": "Longueuil, Territoire �quivalent (T�)",
+    "location": "Boucherville",
+    "newResidentsOneYear": 1865,
+    "rank": 158
+  },
+  {
+    "province": "Ontario",
+    "region": "Waterloo, Regional municipality (RM)",
+    "location": "Woolwich",
+    "newResidentsOneYear": 1835,
+    "rank": 159
+  },
+  {
+    "province": "Ontario",
+    "region": "York, Regional municipality (RM)",
+    "location": "King",
+    "newResidentsOneYear": 1805,
+    "rank": 160
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 11, Census division (CDR)",
+    "location": "Fort Saskatchewan",
+    "newResidentsOneYear": 1750,
+    "rank": 161
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 11, Census division (CDR)",
+    "location": "Parkland County",
+    "newResidentsOneYear": 1740,
+    "rank": 162
+  },
+  {
+    "province": "Quebec",
+    "region": "Joliette, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Joliette",
+    "newResidentsOneYear": 1730,
+    "rank": 163
+  },
+  {
+    "province": "Ontario",
+    "region": "Prince Edward, Census division (CDR)",
+    "location": "Prince Edward County",
+    "newResidentsOneYear": 1725,
+    "rank": 164
+  },
+  {
+    "province": "Quebec",
+    "region": "L'Assomption, Municipalit� r�gionale de comt� (MRC)",
+    "location": "L'Assomption",
+    "newResidentsOneYear": 1705,
+    "rank": 165
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 11, Census division (CDR)",
+    "location": "Beaumont",
+    "newResidentsOneYear": 1690,
+    "rank": 166
+  },
+  {
+    "province": "Ontario",
+    "region": "Simcoe, County (CTY)",
+    "location": "Oro-Medonte",
+    "newResidentsOneYear": 1680,
+    "rank": 167
+  },
+  {
+    "province": "Quebec",
+    "region": "Memphr�magog, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Magog",
+    "newResidentsOneYear": 1670,
+    "rank": 168
+  },
+  {
+    "province": "Ontario",
+    "region": "Prescott and Russell, United counties (UC)",
+    "location": "Clarence-Rockland",
+    "newResidentsOneYear": 1655,
+    "rank": 169
+  },
+  {
+    "province": "Ontario",
+    "region": "Prescott and Russell, United counties (UC)",
+    "location": "Russell",
+    "newResidentsOneYear": 1625,
+    "rank": 170
+  },
+  {
+    "province": "Quebec",
+    "region": "Rimouski-Neigette, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Rimouski",
+    "newResidentsOneYear": 1620,
+    "rank": 171
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No.  8, Census division (CDR)",
+    "location": "Sylvan Lake",
+    "newResidentsOneYear": 1615,
+    "rank": 172
+  },
+  {
+    "province": "Quebec",
+    "region": "Roussillon, Municipalit� r�gionale de comt� (MRC)",
+    "location": "La Prairie",
+    "newResidentsOneYear": 1595,
+    "rank": 173
+  },
+  {
+    "province": "Quebec",
+    "region": "La Rivi�re-du-Nord, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Sainte-Sophie",
+    "newResidentsOneYear": 1595,
+    "rank": 174
+  },
+  {
+    "province": "Ontario",
+    "region": "Renfrew, County (CTY)",
+    "location": "Petawawa",
+    "newResidentsOneYear": 1560,
+    "rank": 175
+  },
+  {
+    "province": "Quebec",
+    "region": "Marguerite-D'Youville, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Sainte-Julie",
+    "newResidentsOneYear": 1560,
+    "rank": 176
+  },
+  {
+    "province": "Quebec",
+    "region": "Vaudreuil-Soulanges, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Lazare",
+    "newResidentsOneYear": 1555,
+    "rank": 177
+  },
+  {
+    "province": "Ontario",
+    "region": "Middlesex, County (CTY)",
+    "location": "Strathroy-Caradoc",
+    "newResidentsOneYear": 1550,
+    "rank": 178
+  },
+  {
+    "province": "Saskatchewan",
+    "region": "Division No.  7, Census division (CDR)",
+    "location": "Moose Jaw",
+    "newResidentsOneYear": 1545,
+    "rank": 179
+  },
+  {
+    "province": "Ontario",
+    "region": "Oxford, County (CTY)",
+    "location": "Tillsonburg",
+    "newResidentsOneYear": 1540,
+    "rank": 180
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No.  6, Census division (CDR)",
+    "location": "Chestermere",
+    "newResidentsOneYear": 1535,
+    "rank": 181
+  },
+  {
+    "province": "Quebec",
+    "region": "Longueuil, Territoire �quivalent (T�)",
+    "location": "Saint-Lambert",
+    "newResidentsOneYear": 1535,
+    "rank": 182
+  },
+  {
+    "province": "Manitoba",
+    "region": "Division No.  2, Census division (CDR)",
+    "location": "Steinbach",
+    "newResidentsOneYear": 1530,
+    "rank": 183
+  },
+  {
+    "province": "Quebec",
+    "region": "La Vall�e-du-Richelieu, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Beloeil",
+    "newResidentsOneYear": 1515,
+    "rank": 184
+  },
+  {
+    "province": "British Columbia",
+    "region": "Greater Vancouver, Regional district (RD)",
+    "location": "Pitt Meadows",
+    "newResidentsOneYear": 1485,
+    "rank": 185
+  },
+  {
+    "province": "British Columbia",
+    "region": "Central Okanagan, Regional district (RD)",
+    "location": "Lake Country",
+    "newResidentsOneYear": 1465,
+    "rank": 186
+  },
+  {
+    "province": "Quebec",
+    "region": "Les Pays-d'en-Haut, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Sainte-Adèle",
+    "newResidentsOneYear": 1440,
+    "rank": 187
+  },
+  {
+    "province": "Ontario",
+    "region": "Leeds and Grenville, United counties (UC)",
+    "location": "Brockville",
+    "newResidentsOneYear": 1435,
+    "rank": 188
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 15, Census division (CDR)",
+    "location": "Canmore",
+    "newResidentsOneYear": 1430,
+    "rank": 189
+  },
+  {
+    "province": "Yukon",
+    "region": "Yukon, Territory (TER)",
+    "location": "Whitehorse",
+    "newResidentsOneYear": 1430,
+    "rank": 190
+  },
+  {
+    "province": "Ontario",
+    "region": "Northumberland, County (CTY)",
+    "location": "Cobourg",
+    "newResidentsOneYear": 1425,
+    "rank": 191
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No. 11, Census division (CDR)",
+    "location": "Stony Plain",
+    "newResidentsOneYear": 1420,
+    "rank": 192
+  },
+  {
+    "province": "Quebec",
+    "region": "Pierre-De Saurel, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Sorel-Tracy",
+    "newResidentsOneYear": 1410,
+    "rank": 193
+  },
+  {
+    "province": "British Columbia",
+    "region": "Nanaimo, Regional district (RD)",
+    "location": "Parksville",
+    "newResidentsOneYear": 1390,
+    "rank": 194
+  },
+  {
+    "province": "Ontario",
+    "region": "Northumberland, County (CTY)",
+    "location": "Port Hope",
+    "newResidentsOneYear": 1390,
+    "rank": 195
+  },
+  {
+    "province": "Quebec",
+    "region": "Brome-Missisquoi, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Bromont",
+    "newResidentsOneYear": 1380,
+    "rank": 196
+  },
+  {
+    "province": "Quebec",
+    "region": "Montr�al, Territoire �quivalent (T�)",
+    "location": "Dollard-Des Ormeaux",
+    "newResidentsOneYear": 1375,
+    "rank": 197
+  },
+  {
+    "province": "Ontario",
+    "region": "Essex, County (CTY)",
+    "location": "Lakeshore",
+    "newResidentsOneYear": 1375,
+    "rank": 198
+  },
+  {
+    "province": "Ontario",
+    "region": "Niagara, Regional municipality (RM)",
+    "location": "Niagara-on-the-Lake",
+    "newResidentsOneYear": 1375,
+    "rank": 199
+  },
+  {
+    "province": "Quebec",
+    "region": "Montr�al, Territoire �quivalent (T�)",
+    "location": "Pointe-Claire",
+    "newResidentsOneYear": 1355,
+    "rank": 200
+  },
+  {
+    "province": "Newfoundland and Labrador",
+    "region": "Division No.  1, Census division (CDR)",
+    "location": "Paradise",
+    "newResidentsOneYear": 1350,
+    "rank": 201
+  },
+  {
+    "province": "Ontario",
+    "region": "Simcoe, County (CTY)",
+    "location": "Springwater",
+    "newResidentsOneYear": 1350,
+    "rank": 202
+  },
+  {
+    "province": "Quebec",
+    "region": "La Rivi�re-du-Nord, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Colomban",
+    "newResidentsOneYear": 1345,
+    "rank": 203
+  },
+  {
+    "province": "British Columbia",
+    "region": "Peace River, Regional district (RD)",
+    "location": "Fort St. John",
+    "newResidentsOneYear": 1335,
+    "rank": 204
+  },
+  {
+    "province": "Ontario",
+    "region": "Essex, County (CTY)",
+    "location": "Leamington",
+    "newResidentsOneYear": 1325,
+    "rank": 205
+  },
+  {
+    "province": "Quebec",
+    "region": "Les Pays-d'en-Haut, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Sauveur",
+    "newResidentsOneYear": 1320,
+    "rank": 206
+  },
+  {
+    "province": "Northwest Territories",
+    "region": "Region 6, Region (REG)",
+    "location": "Yellowknife",
+    "newResidentsOneYear": 1320,
+    "rank": 207
+  },
+  {
+    "province": "Ontario",
+    "region": "Muskoka, District municipality (DM)",
+    "location": "Huntsville",
+    "newResidentsOneYear": 1315,
+    "rank": 208
+  },
+  {
+    "province": "Nova Scotia",
+    "region": "Kings, County (CTY)",
+    "location": "Kings, Subd. A",
+    "newResidentsOneYear": 1315,
+    "rank": 209
+  },
+  {
+    "province": "Ontario",
+    "region": "Durham, Regional municipality (RM)",
+    "location": "Scugog",
+    "newResidentsOneYear": 1310,
+    "rank": 210
+  },
+  {
+    "province": "British Columbia",
+    "region": "Squamish-Lillooet, Regional district (RD)",
+    "location": "Whistler",
+    "newResidentsOneYear": 1300,
+    "rank": 211
+  },
+  {
+    "province": "Quebec",
+    "region": "La Vall�e-du-Richelieu, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Mont-Saint-Hilaire",
+    "newResidentsOneYear": 1285,
+    "rank": 212
+  },
+  {
+    "province": "Quebec",
+    "region": "Deux-Montagnes, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Sainte-Marthe-sur-le-Lac",
+    "newResidentsOneYear": 1285,
+    "rank": 213
+  },
+  {
+    "province": "Nova Scotia",
+    "region": "Lunenburg, County (CTY)",
+    "location": "Lunenburg",
+    "newResidentsOneYear": 1280,
+    "rank": 214
+  },
+  {
+    "province": "Ontario",
+    "region": "Niagara, Regional municipality (RM)",
+    "location": "Pelham",
+    "newResidentsOneYear": 1265,
+    "rank": 215
+  },
+  {
+    "province": "New Brunswick",
+    "region": "Albert, County (CT)",
+    "location": "Riverview",
+    "newResidentsOneYear": 1260,
+    "rank": 216
+  },
+  {
+    "province": "Quebec",
+    "region": "Longueuil, Territoire �quivalent (T�)",
+    "location": "Saint-Bruno-de-Montarville",
+    "newResidentsOneYear": 1255,
+    "rank": 217
+  },
+  {
+    "province": "Quebec",
+    "region": "Deux-Montagnes, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Deux-Montagnes",
+    "newResidentsOneYear": 1230,
+    "rank": 218
+  },
+  {
+    "province": "Ontario",
+    "region": "Lanark, County (CTY)",
+    "location": "Carleton Place",
+    "newResidentsOneYear": 1225,
+    "rank": 219
+  },
+  {
+    "province": "Quebec",
+    "region": "La Vall�e-du-Richelieu, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Carignan",
+    "newResidentsOneYear": 1210,
+    "rank": 220
+  },
+  {
+    "province": "British Columbia",
+    "region": "Columbia-Shuswap, Regional district (RD)",
+    "location": "Salmon Arm",
+    "newResidentsOneYear": 1210,
+    "rank": 221
+  },
+  {
+    "province": "Ontario",
+    "region": "Durham, Regional municipality (RM)",
+    "location": "Uxbridge",
+    "newResidentsOneYear": 1210,
+    "rank": 222
+  },
+  {
+    "province": "Alberta",
+    "region": "Division No.  6, Census division (CDR)",
+    "location": "Foothills County",
+    "newResidentsOneYear": 1200,
+    "rank": 223
+  },
+  {
+    "province": "British Columbia",
+    "region": "Alberni-Clayoquot, Regional district (RD)",
+    "location": "Port Alberni",
+    "newResidentsOneYear": 1200,
+    "rank": 224
+  },
+  {
+    "province": "Ontario",
+    "region": "Leeds and Grenville, United counties (UC)",
+    "location": "North Grenville",
+    "newResidentsOneYear": 1195,
+    "rank": 225
+  },
+  {
+    "province": "Quebec",
+    "region": "Beauce-Sartigan, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Georges",
+    "newResidentsOneYear": 1195,
+    "rank": 226
+  },
+  {
+    "province": "British Columbia",
+    "region": "Capital, Regional district (RD)",
+    "location": "Sooke",
+    "newResidentsOneYear": 1195,
+    "rank": 227
+  },
+  {
+    "province": "Ontario",
+    "region": "Lennox and Addington, County (CTY)",
+    "location": "Loyalist",
+    "newResidentsOneYear": 1190,
+    "rank": 228
+  },
+  {
+    "province": "Quebec",
+    "region": "La Rivi�re-du-Nord, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Hippolyte",
+    "newResidentsOneYear": 1180,
+    "rank": 229
+  },
+  {
+    "province": "Nova Scotia",
+    "region": "Hants, County (CTY)",
+    "location": "East Hants",
+    "newResidentsOneYear": 1170,
+    "rank": 230
+  },
+  {
+    "province": "Ontario",
+    "region": "Frontenac, County (CTY)",
+    "location": "South Frontenac",
+    "newResidentsOneYear": 1170,
+    "rank": 231
+  },
+  {
+    "province": "Ontario",
+    "region": "Grey, County (CTY)",
+    "location": "The Blue Mountains",
+    "newResidentsOneYear": 1170,
+    "rank": 232
+  },
+  {
+    "province": "Ontario",
+    "region": "Bruce, County (CTY)",
+    "location": "Saugeen Shores",
+    "newResidentsOneYear": 1160,
+    "rank": 233
+  },
+  {
+    "province": "Ontario",
+    "region": "Perth, County (CTY)",
+    "location": "North Perth",
+    "newResidentsOneYear": 1155,
+    "rank": 234
+  },
+  {
+    "province": "Ontario",
+    "region": "Essex, County (CTY)",
+    "location": "Essex",
+    "newResidentsOneYear": 1150,
+    "rank": 235
+  },
+  {
+    "province": "Quebec",
+    "region": "Les Laurentides, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Mont-Tremblant",
+    "newResidentsOneYear": 1145,
+    "rank": 236
+  },
+  {
+    "province": "Nova Scotia",
+    "region": "Hants, County (CTY)",
+    "location": "West Hants",
+    "newResidentsOneYear": 1140,
+    "rank": 237
+  },
+  {
+    "province": "Quebec",
+    "region": "Argenteuil, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Lachute",
+    "newResidentsOneYear": 1130,
+    "rank": 238
+  },
+  {
+    "province": "Quebec",
+    "region": "Brome-Missisquoi, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Cowansville",
+    "newResidentsOneYear": 1125,
+    "rank": 239
+  },
+  {
+    "province": "Ontario",
+    "region": "Wellington, County (CTY)",
+    "location": "Guelph/Eramosa",
+    "newResidentsOneYear": 1120,
+    "rank": 240
+  },
+  {
+    "province": "British Columbia",
+    "region": "Comox Valley, Regional district (RD)",
+    "location": "Comox",
+    "newResidentsOneYear": 1115,
+    "rank": 241
+  },
+  {
+    "province": "Ontario",
+    "region": "Essex, County (CTY)",
+    "location": "LaSalle",
+    "newResidentsOneYear": 1105,
+    "rank": 242
+  },
+  {
+    "province": "Quebec",
+    "region": "Montr�al, Territoire �quivalent (T�)",
+    "location": "Côte-Saint-Luc",
+    "newResidentsOneYear": 1090,
+    "rank": 243
+  },
+  {
+    "province": "Ontario",
+    "region": "Simcoe, County (CTY)",
+    "location": "Midland",
+    "newResidentsOneYear": 1090,
+    "rank": 244
+  },
+  {
+    "province": "Quebec",
+    "region": "Les Laurentides, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Sainte-Agathe-des-Monts",
+    "newResidentsOneYear": 1090,
+    "rank": 245
+  },
+  {
+    "province": "Quebec",
+    "region": "Beauharnois-Salaberry, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Beauharnois",
+    "newResidentsOneYear": 1080,
+    "rank": 246
+  },
+  {
+    "province": "Quebec",
+    "region": "La Rivi�re-du-Nord, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Prévost",
+    "newResidentsOneYear": 1080,
+    "rank": 247
+  },
+  {
+    "province": "Quebec",
+    "region": "La Vall�e-du-Richelieu, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Saint-Basile-le-Grand",
+    "newResidentsOneYear": 1080,
+    "rank": 248
+  },
+  {
+    "province": "Quebec",
+    "region": "Th�r�se-De Blainville, Municipalit� r�gionale de comt� (MRC)",
+    "location": "Sainte-Anne-des-Plaines",
+    "newResidentsOneYear": 1080,
+    "rank": 249
+  },
+  {
+    "province": "Ontario",
+    "region": "Muskoka, District municipality (DM)",
+    "location": "Bracebridge",
+    "newResidentsOneYear": 1070,
+    "rank": 250
+  }
+]

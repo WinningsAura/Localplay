@@ -1,0 +1,8 @@
+reports/
+.run/
+*.log
+data/*.backup
+data/*.jsonl
+data/recovery-backups/
+docs/ux-transformation/
+.tmp-*.png

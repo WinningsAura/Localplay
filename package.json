@@ -1,0 +1,40 @@
+{
+  "name": "localplay",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3010 --webpack",
+    "build": "next build",
+    "start": "next start",
+    "refresh:listings": "node --env-file=.env.local scripts/refresh-listings.mjs && node --env-file=.env.local scripts/refresh-simcoe-programs.mjs",
+    "enrich:locations": "node --env-file=.env.local scripts/enrich-search-locations.mjs",
+    "enrich:playwright": "node --env-file=.env.local scripts/run-playwright-enrichment.mjs",
+    "enrich:playwright-existing": "tsx --env-file=.env.local scripts/enrich-existing-providers-playwright.ts",
+    "test:playwright": "tsx --test tests/playwrightExtractor.test.ts",
+    "test:responsive": "node tests/responsiveSmoke.mjs",
+    "queue:top-markets": "node scripts/queue-top-municipalities.mjs",
+    "migrate:durable-store": "node --env-file=.env.local scripts/migrate-durable-store.mjs",
+    "sync:neon-catalogs": "node --env-file=.env.local scripts/sync-neon-catalogs-to-bundled.mjs",
+    "enrich:providers": "node --env-file=.env.local scripts/enrich-providers.mjs",
+    "lint": "eslint",
+    "test:product-states": "node tests/productStateCoverage.mjs"
+  },
+  "dependencies": {
+    "next": "^16.3.6",
+    "pg": "^8.23.1",
+    "playwright": "^1.66.0",
+    "puppeteer-core": "^25.12.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.1.6",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}

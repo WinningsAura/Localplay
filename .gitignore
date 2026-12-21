@@ -1,0 +1,45 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local environment and provider metadata
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Local runtime, logs, and temporary artifacts
+.openclaw/
+.run/
+*.pid
+*.log
+.tmp-*
+
+# Sensitive or mutable runtime data
+data/recovery-backups/
+data/admin-auth*.json
+data/organizer-login-codes.json
+data/organizer-submissions.csv
+data/watchlist-subscribers.json
+data/listing-refresh-status.json
+data/location-enrichment-queue.json
+data/location-enrichment-status.json
+data/provider-enrichment-queue.json
+data/provider-enrichment-status.json
+data/outbound-clicks.json*
+data/program-interest-events.jsonl
+data/search-analytics.json*
+data/*.backup*
+data/*.jsonl
+
+# Generated reports and visual QA captures
+docs/ux-transformation/
+reports/*.csv
+reports/*.json
+reports/*.xlsx
+reports/sources/
+reports/test.txt
