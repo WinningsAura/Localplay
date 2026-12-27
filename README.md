@@ -9,11 +9,37 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3010. Public search uses the bundled catalogs and needs no configuration. Admin sign-in, organizer login, submissions, and synchronized watchlists need the PostgreSQL connection described below.
+
+## Database
+
+Set `DATABASE_URL_POOLED`, `DATABASE_URL`, or `POSTGRES_URL` in `.env.local`; the first one set, in that order, is used. Then create and seed the document table:
+
+```bash
+npm run migrate:durable-store
+```
+
+Existing records are never overwritten. Runtime files that a clean checkout does not have, such as `data/watchlist-subscribers.json`, are seeded as empty.
+
+## Tests
+
+| Command | Needs |
+|---|---|
+| `npm run lint` | Nothing |
+| `npm test` | Chromium, from `npx playwright install chromium` |
+| `npm run test:responsive` | Chromium and a running app |
+| `npm run test:product-states` | Chromium and a running app |
+| `npm run test:durability` | A running app and a disposable PostgreSQL database |
+
+The last three use the app at `http://127.0.0.1:3020`; set `LOCALPLAY_TEST_URL` to change that. Start it with `npm run build` and then `npm start -- -p 3020`.
+
+**Never run `test:durability` against production or a database shared with it.** It writes test records, then puts back whole documents as they were when it started, so changes made by anyone else during the run are lost. It needs a migrated database, and the test and the app must share the same database URL, `LOCALPLAY_ADMIN_USERNAME`, and `LOCALPLAY_ADMIN_PASSWORD`. The app also needs `LOCALPLAY_AUTH_SECRET` and `LOCALPLAY_ANALYTICS_WRITES_ENABLED=1`.
+
+GitHub Actions runs all of these against a temporary database for every pull request and push to `main`.
 
 ## Security configuration
 
-Copy `.env.example` to `.env.local` and replace every example credential before deployment. Production startup intentionally rejects organizer sessions unless `LOCALPLAY_AUTH_SECRET` is at least 32 characters. The admin page and private admin APIs use HTTP Basic authentication configured by `LOCALPLAY_ADMIN_USERNAME` and `LOCALPLAY_ADMIN_PASSWORD`.
+Copy `.env.example` to `.env.local` and replace every example credential before deployment. Production startup intentionally rejects organizer sessions unless `LOCALPLAY_AUTH_SECRET` is at least 32 characters. Administrators sign in at `/admin/login`, which sets a signed session cookie lasting 12 hours; the admin pages and private admin APIs require it. `LOCALPLAY_ADMIN_USERNAME` and `LOCALPLAY_ADMIN_PASSWORD` create the stored admin account at the first sign-in. After that the stored account is authoritative: change the password in **Admin → Settings**, because editing these variables does not change the account. Keep both variables set.
 
 Organizer login codes are displayed only in development. A production email provider must be connected before organizer login is enabled publicly.
 
@@ -21,11 +47,11 @@ Organizer login codes are displayed only in development. A production email prov
 
 Visitors can save up to 100 programs in their browser without an account. Email alerts use passwordless email verification. Configure `RESEND_API_KEY`, `LOCALPLAY_EMAIL_FROM`, `LOCALPLAY_PUBLIC_URL`, and `LOCALPLAY_CRON_SECRET` to enable delivery.
 
-Subscriber records default to `data/watchlist-subscribers.json`. Set `LOCALPLAY_WATCHLIST_FILE` to persistent, backed-up storage in production; an ephemeral serverless filesystem will lose subscriptions. After refreshing the catalogue, POST the complete current `WatchedProgram[]` as `{ "programs": [...], "catalogComplete": true }` to `/api/watchlist/notify` using `Authorization: Bearer <LOCALPLAY_CRON_SECRET>`. The endpoint sends a digest only when stored listing details materially changed. Omit `catalogComplete` for a partial update so absent records are not treated as removed.
+Subscriber records are stored in PostgreSQL, so email alerts require a database connection. After refreshing the catalogue, POST the complete current `WatchedProgram[]` as `{ "programs": [...], "catalogComplete": true }` to `/api/watchlist/notify` using `Authorization: Bearer <LOCALPLAY_CRON_SECRET>`. The endpoint sends a digest only when stored listing details materially changed. Omit `catalogComplete` for a partial update so absent records are not treated as removed.
 
 ## Verified discovery providers
 
-Set `GOOGLE_PLACES_API_KEY` to enable verified organization discovery; `TAVILY_API_KEY` is an optional fallback. Google Places runs an activity-specific local organization search. LocalPlay first fetches the verified official website directly, follows same-origin program, event, registration, schedule, and pricing links, parses HTML cards and tables plus JSON-LD, and reads supported official JSON catalogs such as WooCommerce. Direct results are cached for 24 hours. Tavily runs only when the bounded direct pass does not find sufficient program evidence, and its results are cached per provider and activity for 14 days. Only programs with a matching Google organization, supported locality, a distinct title, and at least two sourced details are published. Weak or ambiguous candidates are stored in the `discovery-review-queue` document for review.
+Discovery is off by default. Verified organization discovery needs a PostgreSQL connection, `GOOGLE_PLACES_API_KEY`, `LOCALPLAY_PAID_DISCOVERY_ENABLED=1`, `LOCALPLAY_ENRICHMENT_ENABLED=1`, and `LOCALPLAY_DURABLE_ENRICHMENT_WRITES_ENABLED=1`; `TAVILY_API_KEY` is an optional fallback. Read [`docs/free-tier-operating-limits.md`](docs/free-tier-operating-limits.md) before enabling any of these flags in production. Google Places runs an activity-specific local organization search. LocalPlay first fetches the verified official website directly, follows same-origin program, event, registration, schedule, and pricing links, parses HTML cards and tables plus JSON-LD, and reads supported official JSON catalogs such as WooCommerce. Direct results are cached for 24 hours. Tavily runs only when the bounded direct pass does not find sufficient program evidence, and its results are cached per provider and activity for 14 days. Only programs with a matching Google organization, supported locality, a distinct title, and at least two sourced details are published. Weak or ambiguous candidates are stored in the `discovery-review-queue` document for review.
 
 Direct extraction is bounded to 10 same-origin pages by default and has no third-party per-request fee, although normal hosting bandwidth and compute still apply. Override it with `LOCALPLAY_DIRECT_PAGE_LIMIT`. Each uncached Tavily fallback is bounded to 5 pages and conservatively reserves 3 Tavily credits before the call; at most 2 provider sites are processed per discovery request. Override those bounds downward with `LOCALPLAY_TAVILY_CRAWL_PROVIDER_LIMIT` and `LOCALPLAY_TAVILY_CRAWL_PAGE_LIMIT`. Free-tier hard stops default to 800 Google requests and 800 Tavily credits per UTC month, plus 25 requests/credits per provider per UTC day. Google website fields use the Text Search Enterprise allowance, so the lower 800-request cap deliberately stays below its 1,000 free monthly events. Override the quota limits with `LOCALPLAY_GOOGLE_MONTHLY_LIMIT`, `LOCALPLAY_TAVILY_MONTHLY_LIMIT`, `LOCALPLAY_GOOGLE_DAILY_LIMIT`, and `LOCALPLAY_TAVILY_DAILY_LIMIT`; never set them above provider allowances without an approved paid budget. Provider-backed discovery requires durable PostgreSQL storage and fails closed to the legacy path when it is unavailable.
 
@@ -33,7 +59,7 @@ The reusable municipality enrichment rules—including metric definitions, sourc
 
 ## Automatic listing refresh
 
-Run `npm run refresh:listings` to fully load and refresh the BWG ActiveNet catalogue, validate every distinct official source URL, and notify verified watchlist subscribers about detected changes. The command writes its latest health report to `data/listing-refresh-status.json`, including counts and details for added, materially changed, unchanged, and removed listings. Verification-date-only changes are excluded from the changed count. The refresh refuses to replace the catalogue if fewer than 100 grouped ActiveNet activities are found.
+Run `npm run refresh:listings` to fully load and refresh the BWG ActiveNet catalogue, validate every distinct official source URL, and notify verified watchlist subscribers about detected changes. The command writes its latest health report to `data/listing-refresh-status.json`, including counts and details for added, materially changed, unchanged, and removed listings. Verification-date-only changes are excluded from the changed count. The refresh refuses to replace the catalogue if fewer than 100 grouped ActiveNet activities are found. It drives an installed Chrome, by default at the standard Windows path; set `LOCALPLAY_CHROME_PATH` on other systems.
 
 On the local Windows host, the `LocalPlay Listings 3AM ET` and `LocalPlay Listings 3PM ET` scheduled tasks run `scripts/run-listing-refresh.cmd`. Windows Task Scheduler uses the host time zone, which must remain set to Eastern Time. Production hosting requires an equivalent durable scheduler and persistent writable storage.
 

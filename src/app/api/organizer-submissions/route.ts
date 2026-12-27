@@ -48,7 +48,7 @@ async function bundledSubmissions(): Promise<Submission[]> {
 const getSubmissions = () => readDocument("organizer-submissions", bundledSubmissions);
 
 export async function GET(request: Request) {
-  const denied = requireAdmin(request);
+  const denied = await requireAdmin(request);
   if (denied) return denied;
   return NextResponse.json(await getSubmissions());
 }
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const denied = requireAdmin(request);
+    const denied = await requireAdmin(request);
     if (denied) return denied;
     const invalidOrigin = requireSameOrigin(request);
     if (invalidOrigin) return invalidOrigin;

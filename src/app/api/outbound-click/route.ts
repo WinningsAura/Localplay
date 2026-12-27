@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const authError = requireAdmin(request); if (authError) return authError;
+  const authError = await requireAdmin(request); if (authError) return authError;
   const items = await readOutboundClicks();
   return NextResponse.json(items.sort((a, b) => b.clicks - a.clicks));
 }

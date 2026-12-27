@@ -15,10 +15,19 @@ const sources = {
   "outbound-clicks": "outbound-clicks.json",
   "search-analytics": "search-analytics.json",
 };
+// Runtime files are gitignored, so a clean checkout does not have them. Bundled catalogs must exist.
+const runtimeSources = new Set(["watchlist-subscribers", "outbound-clicks", "search-analytics"]);
+async function readSource(key, name) {
+  try { return { value: JSON.parse(await readFile(path.join(process.cwd(), "data", name), "utf8")), missing: false }; }
+  catch (error) {
+    if (error.code === "ENOENT" && runtimeSources.has(key)) return { value: [], missing: true };
+    throw error;
+  }
+}
 for (const [key, name] of Object.entries(sources)) {
-  const value = JSON.parse(await readFile(path.join(process.cwd(), "data", name), "utf8"));
+  const { value, missing } = await readSource(key, name);
   await pool.query(`INSERT INTO localplay_documents (key, value, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (key) DO NOTHING`, [key, JSON.stringify(value)]);
-  console.log(`Seeded ${key}`);
+  console.log(`Seeded ${key}${missing ? ` (empty; data/${name} not found)` : ""}`);
 }
 function parseCsvRow(row) {
   const fields = [];

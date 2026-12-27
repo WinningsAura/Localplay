@@ -7,7 +7,7 @@ import { readEnrichmentQueue } from "../../../../lib/enrichmentQueueStore";
 import { readProviderEnrichmentQueue } from "../../../../lib/providerEnrichmentQueueStore";
 
 export async function GET(request: Request) {
-  const denied = requireAdmin(request); if (denied) return denied;
+  const denied = await requireAdmin(request); if (denied) return denied;
   const [all, interest, inputSearches, enrichmentQueue, providerEnrichmentQueue] = await Promise.all([readSubscribers(), readProgramInterest(), readSearchAnalytics(), readEnrichmentQueue(), readProviderEnrichmentQueue()]);
   const verified = all.filter((subscriber) => subscriber.verifiedAt);
   const pending = all.filter((subscriber) => !subscriber.verifiedAt);

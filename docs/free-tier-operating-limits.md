@@ -64,7 +64,7 @@ Visitor catalogs are static deployment artifacts. Organizer/admin listing change
 2. Pull development credentials only to a temporary ignored `.env.*` file.
 3. Run `npm run migrate:durable-store`. It creates the document table and seeds available bundled snapshots without overwriting existing durable values.
 4. Verify document counts, serialized sizes, and `pg_database_size` without printing credentials.
-5. Run lint, TypeScript validation, tests, the durability workflow suite, and the production build.
+5. Run lint, TypeScript validation, tests, and the production build. Run the durability workflow suite only against a disposable database, never this one: it overwrites whole documents and then restores them.
 6. Push to GitHub `main`; Vercel deploys from GitHub.
 7. Verify visitor, admin, and organizer routes at phone, tablet, and desktop sizes. Verify essential writes separately.
 8. Leave costly opt-ins unset until their operation budgets are measured.

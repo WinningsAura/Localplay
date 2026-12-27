@@ -4,7 +4,7 @@ import { readBundledListings, readListings, updateListings, type Listing } from 
 import { phone, postalCode, requireAdmin, requireSameOrigin, text, webUrl } from "../../../lib/security";
 
 export async function GET(request: Request) {
-  const admin = requireAdmin(request) === null;
+  const admin = (await requireAdmin(request)) === null;
   const items = admin ? await readListings() : await readBundledListings();
   if (admin) return NextResponse.json(items, { headers: { "Cache-Control": "private, no-store" } });
   return NextResponse.json(
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const denied = requireAdmin(request); if (denied) return denied;
+  const denied = await requireAdmin(request); if (denied) return denied;
   const invalidOrigin = requireSameOrigin(request); if (invalidOrigin) return invalidOrigin;
   const body = await request.json();
   let listing!: Listing;
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const denied = requireAdmin(request); if (denied) return denied;
+  const denied = await requireAdmin(request); if (denied) return denied;
   const invalidOrigin = requireSameOrigin(request); if (invalidOrigin) return invalidOrigin;
   const body = await request.json(); let listing: Listing | undefined;
   try {
@@ -63,7 +63,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const denied = requireAdmin(request); if (denied) return denied;
+  const denied = await requireAdmin(request); if (denied) return denied;
   const invalidOrigin = requireSameOrigin(request); if (invalidOrigin) return invalidOrigin;
   const { id } = await request.json(); let removed = false; let linkedSubmission = false;
   try {

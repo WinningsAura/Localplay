@@ -10,6 +10,8 @@
     "enrich:locations": "node --env-file=.env.local scripts/enrich-search-locations.mjs",
     "enrich:playwright": "node --env-file=.env.local scripts/run-playwright-enrichment.mjs",
     "enrich:playwright-existing": "tsx --env-file=.env.local scripts/enrich-existing-providers-playwright.ts",
+    "test": "npm run test:unit && npm run test:playwright",
+    "test:unit": "tsx --test \"src/**/*.test.ts\"",
     "test:playwright": "tsx --test tests/playwrightExtractor.test.ts",
     "test:responsive": "node tests/responsiveSmoke.mjs",
     "queue:top-markets": "node scripts/queue-top-municipalities.mjs",
@@ -34,7 +36,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.1.6",
+    "eslint-config-next": "16.4.6",
     "tsx": "^4.23.15",
     "typescript": "^5"
   }
