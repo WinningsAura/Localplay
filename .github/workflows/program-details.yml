@@ -1,0 +1,43 @@
+name: Fill in program details
+
+# Reads provider websites and prints the ages, prices and schedules they publish. It has no
+# secrets and saves nothing. The logs are public, so the script removes contact details.
+on:
+  workflow_dispatch:
+    inputs:
+      municipality:
+        description: One town, or empty for every town
+        required: false
+        default: Oshawa
+  push:
+    branches: [claude/sharp-hawking-88kgy9]
+    paths: [.github/workflows/program-details.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: program-details
+  cancel-in-progress: true
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Read provider websites
+        env:
+          LOCALPLAY_DETAILS_MUNICIPALITY: ${{ github.event_name == 'push' && 'Oshawa' || inputs.municipality }}
+          LOCALPLAY_DETAILS_SHARD: ${{ matrix.shard }}/4
+        run: npx tsx scripts/fill-program-details.ts
