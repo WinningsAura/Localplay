@@ -9,9 +9,6 @@ on:
         description: One town, or empty for every town
         required: false
         default: Oshawa
-  push:
-    branches: [claude/sharp-hawking-88kgy9]
-    paths: [.github/workflows/program-details.yml]
 
 permissions:
   contents: read
@@ -22,7 +19,6 @@ concurrency:
 
 jobs:
   read:
-    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:

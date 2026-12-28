@@ -17,12 +17,12 @@ const withoutContacts = (value: string) => value.replace(/[\w.%+-]+@[\w.-]+\.[a-
 const quoteOf = (value: string) => withoutContacts(squash(value)).slice(0, 240);
 
 // The word boundary stops "4-12 Mon" from reading as months.
-const unit = "(?:years? old|years? of age|years?|yrs?|y\\/?o|months?|mos?)\\b\\.?";
+const unit = "(?:years? old|years? of age|years?|yrs?|y\\/?o|months?|mths?|mos?)\\b\\.?";
 const ageRange = new RegExp(`(?<![\\d.$])(\\d{1,2}(?:\\.5)?)\\s*(${unit})?\\s*(?:-|–|—|to)\\s*(\\d{1,2}(?:\\.5)?)\\s*(${unit})`, "gi");
 const agesRange = /\bages?\s*:?\s*(\d{1,2}(?:\.5)?)\s*(?:-|–|—|to|through)\s*(\d{1,2}(?:\.5)?)\b(?!\s*(?:months?|mos?\b|%|:))/gi;
-const agePlus = new RegExp(`(?<![\\d.$])\\b(?:ages?\\s*:?\\s*)?(\\d{1,2}(?:\\.5)?)\\s*(${unit})?\\s*(?:\\+|and (?:up|over|older)|& (?:up|over|older))(?!\\s*\\d)`, "gi");
+const agePlus = new RegExp(`(?<![\\d.$])\\b(?:ages?\\s*:?\\s*)?(\\d{1,2}(?:\\.5)?)\\s*(${unit})?\\s*(?:\\+|and (?:up|over|older)|& (?:up|over|older))(?!\\s*\\d)\\s*(${unit})?`, "gi");
 const grades = /\bgrades?\s*:?\s*(JK|SK|K|\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\b/gi;
-const months = (value?: string) => /^mo/i.test(value || "");
+const months = (value?: string) => /^m/i.test(value || "");
 
 function agesIn(text: string, titleOnly = false) {
   const found = new Map<string, number>();
@@ -44,8 +44,8 @@ function agesIn(text: string, titleOnly = false) {
   for (const match of text.matchAll(agesRange)) if (ordered(match[1], match[2])) add(match, `Ages ${match[1]}–${match[2]}`);
   for (const match of text.matchAll(grades)) add(match, `Grades ${match[1].toUpperCase()}–${match[2]}`);
   for (const match of text.matchAll(agePlus)) {
-    const says = /^ages?/i.test(match[0]) || Boolean(match[2]);
-    if (months(match[2]) || Number(match[1]) < 2 || Number(match[1]) > 75) continue;
+    const says = /^ages?/i.test(match[0]) || Boolean(match[2] || match[3]);
+    if (months(match[2] || match[3]) || Number(match[1]) < 2 || Number(match[1]) > 75) continue;
     if (says || (titleOnly && new RegExp(`\\(\\s*${match[1]}\\s*\\+\\s*\\)`).test(text))) add(match, `Ages ${match[1]}+`);
   }
   return found;

@@ -23,6 +23,8 @@ test("reads ages stated in a title and ignores other numbers", () => {
   assert.equal(age("Parent & Tot (6-24 mos)"), "6–24 months");
   assert.equal(age("Parented Swim (4 mos - 3 yrs)"), "4 months to 3 years");
   assert.equal(age("Instructor Certification (16.5 yrs+)"), "Ages 16.5+");
+  assert.equal(age("Basketball (18+ yrs)"), "Ages 18+");
+  assert.equal(age("Parent and Tot Swimmer - 1/2 (4-24 mths)"), "4–24 months");
   assert.equal(age("Coding for Grades 3-5"), "Grades 3–5");
   for (const title of ["Private Swim - 30 minutes", "Fall 2026", "10-20 years of experience", "Adult Programs", "Over 50+ activities", "Camps ages 4-6 and ages 7-12"]) assert.equal(age(title), undefined, title);
 });
