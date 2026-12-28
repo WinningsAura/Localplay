@@ -21,6 +21,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  read:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Read provider websites
+        env:
+          LOCALPLAY_DETAILS_MUNICIPALITY: ${{ inputs.municipality }}
+          LOCALPLAY_DETAILS_SHARD: ${{ matrix.shard }}/6
+        run: npx tsx scripts/fill-program-details.ts
+
   oshawa-catalogue:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -32,4 +54,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx tsx scripts/probe.ts
+      - run: npx tsx scripts/read-oshawa-catalogue.ts

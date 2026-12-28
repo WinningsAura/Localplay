@@ -1,6 +1,7 @@
 /**
  * Reads every open course in the City of Oshawa's public registration catalogue and prints one
- * "COURSE {json}" line for each. It only browses public pages and changes nothing.
+ * "COURSE {json}" line for each. Lists that reach the site's limit are read again with its own
+ * course and day filters, and reported as INCOMPLETE if they still reach it. It only browses public pages and changes nothing.
  */
 import { chromium } from "playwright";
 
@@ -8,11 +9,14 @@ const home = "https://register.oshawa.ca/OSHAWA/public";
 const pauseMs = 1_500;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 /** Not public programs, or lists of facilities instead of courses. */
+/** The site never lists more than this many results, however many there are. */
+const listLimit = 100;
 const skipped = /\/(?:STAFF|FACAVAIL|INCLUSIONSUPPORT)$/i;
 
 const readCards = `(() => {
   const text = (node) => (node ? node.textContent : "").replace(/\\s+/g, " ").trim();
-  return [...document.querySelectorAll(".card")].map((card) => {
+  // An outer card wraps the whole list, so only the innermost cards describe one course.
+  return [...document.querySelectorAll(".card")].filter((card) => !card.querySelector(".card")).map((card) => {
     const link = card.querySelector('a[href*="/booking/CourseDetails/"]');
     const badge = (name) => text(card.querySelector(".d-" + name + " .badge-value"));
     return link && {
@@ -33,6 +37,34 @@ async function main() {
   const queue = await categoryLinks();
   const seen = new Set<string>(); const courses = new Map<string, object & { categories: string[] }>();
   let incomplete = 0;
+  /** Reads every page of the list being shown and returns how many courses it had. */
+  async function readList(category: string) {
+    let total = 0;
+    for (let number = 1; number <= 10; number += 1) {
+      const cards = await page.evaluate(readCards) as { id: string }[];
+      total += cards.length;
+      for (const course of cards) {
+        const known = courses.get(course.id);
+        if (known) { if (!known.categories.includes(category)) known.categories.push(category); } else courses.set(course.id, { ...course, categories: [category] });
+      }
+      const next = page.locator(`ul.pagination a.page-link[data-page="${number + 1}"]`).first();
+      if (!await next.count()) break;
+      await wait(pauseMs);
+      await Promise.all([page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 30_000 }), next.click()]);
+      const shown = (await page.locator("ul.pagination .active").first().textContent())?.trim();
+      if (shown !== String(number + 1)) throw new Error(`expected page ${number + 1} but got ${shown}`);
+    }
+    return total;
+  }
+  async function search(url: string, filters: Record<string, string>) {
+    await wait(pauseMs);
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 });
+    await Promise.all([page.waitForNavigation({ waitUntil: "domcontentloaded", timeout: 30_000 }), page.evaluate((values) => {
+      const form = document.querySelector<HTMLFormElement>("#searchForm")!;
+      for (const [name, value] of Object.entries(values)) for (const option of form.querySelector<HTMLSelectElement>(`select[name="${name}"]`)!.options) option.selected = option.value === value;
+      form.submit();
+    }, filters)]);
+  }
   while (queue.length && seen.size < 150) {
     const url = queue.shift()!;
     if (seen.has(url) || skipped.test(url) || !/\/category\/browse\/[A-Z0-9]+$/i.test(url)) continue;
@@ -42,18 +74,16 @@ async function main() {
       await wait(pauseMs);
       await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 });
       queue.push(...await categoryLinks());
-      for (let number = 1; number <= 40; number += 1) {
-        for (const course of await page.evaluate(readCards) as { id: string }[]) {
-          const known = courses.get(course.id);
-          if (known) { if (!known.categories.includes(category)) known.categories.push(category); } else courses.set(course.id, { ...course, categories: [category] });
+      if (await readList(category) < listLimit) continue;
+      const courseTypes = await page.locator('#searchForm select[name="CourseTypes"] option').evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value).filter(Boolean));
+      if (!courseTypes.length) throw new Error("the list is cut off and has no course filter");
+      for (const courseType of courseTypes) {
+        await search(url, { CourseTypes: courseType });
+        if (await readList(category) < listLimit) continue;
+        for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]) {
+          await search(url, { CourseTypes: courseType, DaysOfWeek: day });
+          if (await readList(category) >= listLimit) { incomplete += 1; console.log(`INCOMPLETE ${category}: more than ${listLimit} courses on ${day}`); }
         }
-        const next = page.locator(`ul.pagination a.page-link[data-page="${number + 1}"]`).first();
-        if (!await next.count()) break;
-        await wait(pauseMs);
-        const before = await page.locator('a[href*="/booking/CourseDetails/"]').first().getAttribute("href");
-        await next.click();
-        await page.waitForFunction(({ number, before }) => document.querySelector("ul.pagination .active")?.textContent?.trim() === String(number) && document.querySelector('a[href*="/booking/CourseDetails/"]')?.getAttribute("href") !== before, { number: number + 1, before }, { timeout: 20_000 });
-        await page.waitForLoadState("domcontentloaded");
       }
     } catch (error) { incomplete += 1; console.log(`INCOMPLETE ${category}: ${error instanceof Error ? error.message.split("\n")[0] : "failed"}`); }
   }
