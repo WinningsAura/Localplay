@@ -1,0 +1,57 @@
+name: Read Simcoe programs
+
+# Reads the public booking sites of Simcoe towns and prints what they publish. It has no secrets
+# and saves nothing: scripts/build-simcoe-programs.ts turns the logs into data/simcoe-programs.json.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simcoe-programs
+  cancel-in-progress: true
+
+jobs:
+  activenet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [townofbwg, activeinnisfil, barrie, cityoforillia]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx tsx scripts/read-activenet-centres.ts
+        env:
+          LOCALPLAY_ACTIVENET_SITE: ${{ matrix.site }}
+
+  other-towns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        town: [Penetanguishene, Clearview, Essa, New Tecumseth, Springwater, Tiny, Tay, Severn, Wasaga Beach]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/refresh-simcoe-programs.mjs
+        env:
+          LOCALPLAY_MUNICIPALITY: ${{ matrix.town }}
+          LOCALPLAY_CHROME_PATH: /usr/bin/google-chrome
+      - name: Print the town's programs
+        env:
+          TOWN: ${{ matrix.town }}
+        run: |
+          node -e 'const all = JSON.parse(require("fs").readFileSync("data/simcoe-programs.json")); for (const program of all) if (program.municipality === process.env.TOWN) console.log("PROGRAM " + JSON.stringify(program));'

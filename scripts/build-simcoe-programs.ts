@@ -4,7 +4,7 @@ import { groupActivities, type ActiveNetActivity } from "../src/lib/activeNet";
 import { activityFromTitle } from "../src/lib/oshawaCatalogue";
 
 /**
- * Rebuilds data/simcoe-programs.json from saved readings of the towns' booking sites:
+ * Rebuilds data/simcoe-programs.json (and bwg-active-programs.json for Bradford) from saved readings of the towns' booking sites:
  * "ACTIVITY {json}" lines from read-activenet-centres.ts, "PROGRAM {json}" lines from
  * refresh-simcoe-programs.mjs, and .json lists of programs copied from a town's own guide.
  * A town with no reading keeps the programs it already has.
@@ -85,9 +85,10 @@ async function main() {
   const towns = new Set(programs.map((program) => program.municipality));
   const existing: Program[] = JSON.parse(await readFile(output, "utf8"));
   const save = (file: string, records: unknown[]) => writeFile(file, `${JSON.stringify(records, null, 2)}\n`);
-  await save(output, [...existing.filter((program) => !towns.has(program.municipality)), ...programs]);
-  // Bradford used to be stored in both files, which listed its programs twice.
-  if (towns.has("Bradford West Gwillimbury")) await save(bradford, []);
+  // Bradford has its own file. It used to be in both, which listed its programs twice.
+  const inBradford = (program: Program) => program.municipality === "Bradford West Gwillimbury";
+  await save(output, [...existing.filter((program) => !towns.has(program.municipality) && !inBradford(program)), ...programs.filter((program) => !inBradford(program))]);
+  if (programs.some(inBradford)) await save(bradford, programs.filter(inBradford));
   console.log(JSON.stringify({ programs: programs.length, towns: Object.fromEntries([...towns].map((town) => [town, programs.filter((program) => program.municipality === town).length])), skipped }));
 }
 main().catch((error) => { console.error(error); process.exit(1); });
