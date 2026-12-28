@@ -1,10 +1,5 @@
 import { chromium } from "playwright";
-(async()=>{const o=(k:string,v:any)=>console.log("P",k,typeof v==="string"?v:JSON.stringify(v));
-for(const u of ["https://anc.ca.apm.activecommunities.com/robots.txt","https://ottawa.ca/robots.txt"])try{const r=await fetch(u);o(u,r.status+" "+(await r.text()).replace(/\n/g," | ").slice(0,1200))}catch(e){o(u,String(e))}
-const b=await chromium.launch();const p=await(await b.newContext({userAgent:"Mozilla/5.0 (compatible; ProgramDetailsBot/1.0)"})).newPage();
-p.on("request",r=>{if(/rest\/activit/.test(r.url()))o("req",r.method()+" "+r.url()+" "+(r.postData()||""))});
-p.on("response",async r=>{if(/activities\/(list|filters)|activity\/filters/.test(r.url()))o("resp",(await r.text().catch(()=>"")).slice(0,2500))});
-await p.goto("https://anc.ca.apm.activecommunities.com/ottawa/activity/search?onlineSiteId=0&activity_select_param=2&activity_keyword=richmond&viewMode=list",{waitUntil:"load"});await p.waitForTimeout(9000);
-o("text",(await p.evaluate(`document.body.innerText.replace(/\\s+/g," ").slice(0,2500)`)) as string);
-o("centers",await p.evaluate(`fetch("/ottawa/rest/activities/filters?locale=en-US").then(r=>r.json()).then(j=>{const s=JSON.stringify(j);const c=j.body||j;return Object.keys(c).map(k=>k+":"+(Array.isArray(c[k])?c[k].length:typeof c[k])).join(",")+" ## "+(s.match(/\\{[^{}]*(richmond|goulbourn|stittsville|munster)[^{}]*\\}/gi)||[]).join(" ; ")}).catch(e=>String(e))`));
-await b.close()})();
+(async()=>{const b=await chromium.launch();
+await Promise.all(["https://richmondvillage.ca/","https://richmondvillage.ca/events/","https://richmondvillage.ca/?p=94169","https://www.ward21.ca/events-1/richmond-walking-club","https://ottawa.ca/en/recreation-and-parks/facilities/place-listing/richmond-memorial-community-centre","https://ottawa.ca/en/recreation-and-parks/facilities/place-listing/richmond-arena","https://www.richmondcurling.ca/","https://richmondcurlingclub.com/","https://www.goulbournskatingclub.ca/","https://goulbournskatingclub.com/"].map(async u=>{const p=await(await b.newContext({userAgent:"Mozilla/5.0 (compatible; ProgramDetailsBot/1.0)"})).newPage();
+try{const r=await p.goto(u,{waitUntil:"domcontentloaded",timeout:25000});await p.waitForTimeout(2000);
+console.log("P",u,r?.status(),p.url(),"##",await p.evaluate(`document.body.innerText.replace(/\\s+/g," ").replace(/[\\w.+-]+@[\\w.-]+/g,"[email]").replace(/\\(?\\d{3}\\)?[-. ]\\d{3}[-. ]\\d{4}/g,"[phone]").slice(0,3000)`),"## LINKS",await p.evaluate(`[...document.links].map(a=>a.textContent.trim().slice(0,40)+"="+a.href).filter(x=>/program|regist|class|learn|club|direct|recreation|business|sport|schedule/i.test(x)&&!/mailto|tel:/.test(x)).slice(0,40).join(" ; ")`))}catch(e){console.log("P",u,"ERR",String(e).split("\n")[0])}}));await b.close()})();
