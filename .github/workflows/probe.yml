@@ -6,6 +6,29 @@ on:
 permissions:
   contents: read
 jobs:
+  other-towns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        town: [Clearview, Essa, New Tecumseth, Springwater, Tiny]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/refresh-simcoe-programs.mjs
+        env:
+          LOCALPLAY_MUNICIPALITY: ${{ matrix.town }}
+          LOCALPLAY_CHROME_PATH: /usr/bin/google-chrome
+      - name: Print the town's programs
+        env:
+          TOWN: ${{ matrix.town }}
+        run: |
+          node -e 'const all = JSON.parse(require("fs").readFileSync("data/simcoe-programs.json")); for (const program of all) if (program.municipality === process.env.TOWN) console.log("PROGRAM " + JSON.stringify(program));'
   probe:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -17,4 +40,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y poppler-utils
       - run: npx tsx scripts/probe.ts
