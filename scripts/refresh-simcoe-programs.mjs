@@ -168,7 +168,6 @@ async function readDropIns(page, source, category) {
       await page.goto(program.url, { waitUntil: "domcontentloaded", timeout: 30_000 });
       await new Promise((resolve) => setTimeout(resolve, 900));
       const text = await page.evaluate(() => document.body.innerText.replace(/[ \t]+/g, " "));
-      if (programs.indexOf(program) < 2) console.log(`SESSION ${JSON.stringify(text.replace(/[\w.+-]+@[\w.-]+/g, "[email]").replace(/\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}/g, "[phone]").slice(0, 1500))}`);
       const age = text.match(/^\s*Ages?(?: (?:range|restrictions?|group))?\s*:?\s*\n?\s*([^\n]*\d[^\n]{0,40})$/im)?.[1]?.trim();
       if (age) program.age = age;
     } catch { /* The age stays unknown. */ }
@@ -473,7 +472,6 @@ try {
         url: new URL(item.querySelector(".bm-details-button")?.getAttribute("href") || location.href, location.href).toString(),
       })).filter((item) => item.title));
       console.log(`CATEGORY ${source.municipality} ${index} ${category} classes ${rows.length}`);
-      if (/swim lessons/i.test(category) || !rows.length) console.log("PAGE", (await page.evaluate(() => document.body.innerText)).replace(/\s*\n\s*/g, " | ").replace(/\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}/g, "[phone]").replace(/[\w.+-]+@[\w.-]+/g, "[email]").split("Back |").pop().slice(0, 3500));
       const checked = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Toronto" }).format(new Date());
       for (const row of rows) {
         const style = presentation(category, row.title);

@@ -1,6 +1,7 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { groupActivities, type ActiveNetActivity } from "../src/lib/activeNet";
+import { ageFromTitle, publishedDropInFee } from "../src/lib/dropInFees";
 import { activityFromTitle } from "../src/lib/oshawaCatalogue";
 
 /**
@@ -21,7 +22,7 @@ const activeNetTowns: Record<string, { org: string; municipality: string; latitu
   cityoforillia: { org: "City of Orillia", municipality: "Orillia", latitude: 44.6082, longitude: -79.4197 },
 };
 // Cancelled classes, and bookings that nobody joins as an activity.
-const notAnActivity = /\bca[nm]cell?ed\b|\bbirthday part(?:y|ies)\b|\bvolunteer program\b|\breservation request\b|1:1 support|^assistant instructors$|\bbooths?\b|\bvendors?\b|\bstaff\b|\bmeal kits?\b|\bgift cards?\b|\blocker\b|\brentals?\b|\bpermits?\b|\bvolunteer application\b|\bsneak peek\b/i;
+const notAnActivity = /\bca[nm]cell?ed\b|\bbirthday part(?:y|ies)\b|\bvolunteer program\b|\breservation request\b|1:1 support|^assistant instructors$|\bbooths?\b|\bvendors?\b|\bstaff\b|\bmeal kits?\b|\bgift cards?\b|\blocker\b|\brentals?\b|\bpermits?\b|\bvolunteer application\b|\bsneak peek\b|\binclusion intake\b|\bintake request\b|\bholiday special\b/i;
 
 function tidyAge(value: string) {
   const text = value.replace(/^Ages?:?\s*/i, "").replace(/,\s*(?:Co-?ed|Mixed)\.?$/i, "").trim();
@@ -30,6 +31,7 @@ function tidyAge(value: string) {
   const recDesk = text.match(/^(\d+)y(?:\s*-\s*(\d+)y)?$/);
   if (recDesk) return recDesk[2] ? `Ages ${recDesk[1]}–${recDesk[2]}` : `Ages ${recDesk[1]}+`;
   const range = text.match(/^(\d+)\s*(?:to|-|–)\s*(\d+)(?:\s*(?:years|yrs?)\.?(?: old)?)?$/i);
+  if (/^0\s*\+$/.test(text) || (range && range[1] === "0" && Number(range[2]) >= 98)) return "All ages";
   if (range) return Number(range[2]) >= 98 ? `Ages ${range[1]}+` : `Ages ${range[1]}–${range[2]}`;
   const open = text.match(/^(\d+)\s*(?:years|yrs?)?\s*(?:\+|and (?:up|over))\s*(?:years)?$/i);
   return open ? `Ages ${open[1]}+` : /^see program/i.test(text) ? "See source for age details" : value.trim();
@@ -40,17 +42,34 @@ function tidyPrice(value: string) {
   return value.replace(/^\$0(?:\.00)? \/ (?=\$)/, "Free or ").replace(/ \/ (?=\$)/, " or ");
 }
 
+const longDate = (year: string, month: string, day: string) => new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
+  .toLocaleDateString("en-CA", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
+
+/** "Beeton Memorial Arena - Hall - Beeton Memorial Arena" names the building twice. */
+function tidyPlace(value: string) {
+  const parts = value.split(/\s+- /).map((part) => part.trim());
+  if (parts.length > 1 && parts[0].toLowerCase() === parts[parts.length - 1].toLowerCase()) parts.pop();
+  return parts.join(" - ");
+}
+
 /** Penetanguishene lists "01/07/2027 · Thursday · 9:30 AM · 10:30 AM". */
 function tidyTime(value: string) {
   const parts = value.match(/^(\d\d)\/(\d\d)\/(\d{4}) · (.+) · (\d+:\d\d [AP]M) · (\d+:\d\d [AP]M)$/);
-  if (!parts) return value;
-  const date = new Date(Date.UTC(Number(parts[3]), Number(parts[1]) - 1, Number(parts[2]))).toLocaleDateString("en-CA", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
-  return `${parts[4]} · ${parts[5]}–${parts[6]} · Starts ${date}`;
+  // PerfectMind towns write "16/02/2027 - 30/03/2027 · (6  Sessions) · Every Tue · 05:30 pm - 07:00 pm", day first.
+  if (!parts) return value.replace(/\s+/g, " ").replace(/\b(\d\d)\/(\d\d)\/(\d{4})\b/g, (_, day, month, year) => longDate(year, month, day))
+    // Essa writes the month first, with a short year.
+    .replace(/\b(\d{1,2})\/(\d\d)\/(\d\d)\b/g, (_, month, day, year) => longDate(`20${year}`, month, day))
+    .replace(/(\d{4}) - (?=[A-Z])/, "$1 to ").replace(/\((\d+) Sessions?\)/i, (_, count) => `${count} session${count === "1" ? "" : "s"}`)
+    .replace(/\b0?(\d{1,2}:\d\d [ap]m) - 0?(\d{1,2}:\d\d [ap]m)\b/gi, (_, start, end) => `${start.toUpperCase()}–${end.toUpperCase()}`)
+    .replace(/Timetable seen for (.+) to \1$/, "Timetable seen for $1");
+  return `${parts[4]} · ${parts[5]}–${parts[6]} · Starts ${longDate(parts[3], parts[1], parts[2])}`;
 }
 
 function tidy(program: Program): Program {
+  // New Tecumseth starts drop-in names with the building's initials, which the place already gives in full.
+  if (program.municipality === "New Tecumseth") program = { ...program, title: program.title.replace(/^(?:NTRC|TCFC|AMA|BMA)\b\s*-?\s*/, "") };
   const named = activityFromTitle(program.title);
-  return { ...program, ...(named.activity === "Recreation" ? {} : named), age: tidyAge(program.age), price: tidyPrice(program.price), time: tidyTime(program.time) };
+  return { ...program, ...(named.activity === "Recreation" ? {} : named), place: tidyPlace(program.place), age: tidyAge(program.age), price: tidyPrice(program.price), time: tidyTime(program.time) };
 }
 
 async function main() {
@@ -86,8 +105,16 @@ async function main() {
     // Without a building, a program is placed at the centre of its town.
     read.push(...groupActivities(current, { site, province: "Ontario", ...where }).map((program) => ({ latitude, longitude, ...program })));
   }
-  const usable = read.filter((program) => { const keep = !notAnActivity.test(program.title); if (!keep) skipped.push(program.title); return keep; });
-  const programs = [...new Map(usable.map((program) => [`${program.org}|${program.title}|${program.place}|${program.time}|${program.age}`.toLowerCase(), {
+  // A drop-in timetable covers the coming weeks, so one that stops within days holds only one-off sessions.
+  const soon = Date.now() + 4 * 86_400_000;
+  const endsSoon = (program: Program) => { const last = program.time.match(/Timetable seen for (?:.+ to )?(.+)$/)?.[1]; return Boolean(last) && Date.parse(last!) < soon; };
+  const usable = read.filter((program) => { const keep = !notAnActivity.test(program.title) && !endsSoon(program); if (!keep) skipped.push(program.title); return keep; });
+  // Some booking lists leave out a fee or age that the town states elsewhere.
+  const complete = usable.map((program) => {
+    const age = /^(?:All ages|See )/.test(program.age) ? ageFromTitle(program.title) || program.age : program.age;
+    return { ...program, age, price: /^See /.test(program.price) ? publishedDropInFee({ ...program, age }) || program.price : program.price };
+  });
+  const programs = [...new Map(complete.map((program) => [`${program.org}|${program.title}|${program.place}|${program.time}|${program.age}`.toLowerCase(), {
     ...program, checked, tag: `${program.activity} · ${program.availability}`.toUpperCase(),
   }])).values()];
   const towns = new Set(programs.map((program) => program.municipality));
