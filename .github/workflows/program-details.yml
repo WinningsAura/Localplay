@@ -1,78 +1,39 @@
 name: Fill in program details
-
-# Reads provider websites and prints the ages, prices and schedules they publish. It has no
-# secrets and saves nothing. The logs are public, so the script removes contact details.
 on:
-  workflow_dispatch:
-    inputs:
-      municipality:
-        description: One town, or empty for every town
-        required: false
-        default: Oshawa
-      activenet_site:
-        description: ActiveNet booking site to read instead, such as ottawa
-        required: false
-      activenet_centres:
-        description: Its places, separated by |, such as Richmond Memorial Community Centre
-        required: false
-
+  push:
+    branches: [claude/sharp-hawking-88kgy9]
+    paths: [.github/workflows/program-details.yml]
 permissions:
   contents: read
-
-concurrency:
-  group: program-details
-  cancel-in-progress: true
-
 jobs:
-  read:
-    if: ${{ !inputs.activenet_site }}
+  activenet:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { site: [townofbwg, activeinnisfil, barrie, cityoforillia] } }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Read provider websites
-        env:
-          LOCALPLAY_DETAILS_MUNICIPALITY: ${{ inputs.municipality }}
-          LOCALPLAY_DETAILS_SHARD: ${{ matrix.shard }}/6
-        run: npx tsx scripts/fill-program-details.ts
-
-  oshawa-catalogue:
-    if: ${{ !inputs.activenet_site && (inputs.municipality == 'Oshawa' || !inputs.municipality) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npx tsx scripts/read-oshawa-catalogue.ts
-
-  activenet-places:
-    if: ${{ inputs.activenet_site }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
+      - { uses: actions/setup-node@v7, with: { node-version: 22, cache: npm } }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx tsx scripts/read-activenet-centres.ts
-        env:
-          LOCALPLAY_ACTIVENET_SITE: ${{ inputs.activenet_site }}
-          LOCALPLAY_ACTIVENET_CENTRES: ${{ inputs.activenet_centres }}
+        env: { LOCALPLAY_ACTIVENET_SITE: "${{ matrix.site }}" }
+  other:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { town: [Penetanguishene, Clearview, Essa, New Tecumseth, Springwater, Tiny, Tay, Severn, Wasaga Beach] } }
+    steps:
+      - uses: actions/checkout@v7
+      - { uses: actions/setup-node@v7, with: { node-version: 22, cache: npm } }
+      - run: npm ci
+      - run: node scripts/refresh-simcoe-programs.mjs
+        env: { LOCALPLAY_MUNICIPALITY: "${{ matrix.town }}", LOCALPLAY_CHROME_PATH: /usr/bin/google-chrome }
+      - run: node -e 'const t=process.env.T;for(const p of JSON.parse(require("fs").readFileSync("data/simcoe-programs.json")))if(p.municipality===t)console.log("PROGRAM "+JSON.stringify(p))'
+        env: { T: "${{ matrix.town }}" }
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - { uses: actions/setup-node@v7, with: { node-version: 22, cache: npm } }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx tsx scripts/probe.ts
