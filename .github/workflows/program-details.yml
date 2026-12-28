@@ -9,6 +9,12 @@ on:
         description: One town, or empty for every town
         required: false
         default: Oshawa
+      activenet_site:
+        description: ActiveNet booking site to read instead, such as ottawa
+        required: false
+      activenet_centres:
+        description: Its places, separated by |, such as Richmond Memorial Community Centre
+        required: false
 
 permissions:
   contents: read
@@ -19,6 +25,7 @@ concurrency:
 
 jobs:
   read:
+    if: ${{ !inputs.activenet_site }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -40,6 +47,7 @@ jobs:
         run: npx tsx scripts/fill-program-details.ts
 
   oshawa-catalogue:
+    if: ${{ !inputs.activenet_site && (inputs.municipality == 'Oshawa' || !inputs.municipality) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -51,3 +59,20 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx tsx scripts/read-oshawa-catalogue.ts
+
+  activenet-places:
+    if: ${{ inputs.activenet_site }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx tsx scripts/read-activenet-centres.ts
+        env:
+          LOCALPLAY_ACTIVENET_SITE: ${{ inputs.activenet_site }}
+          LOCALPLAY_ACTIVENET_CENTRES: ${{ inputs.activenet_centres }}
