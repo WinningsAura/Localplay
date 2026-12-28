@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "../../components/SiteHeader";
 
-export const metadata: Metadata = { title: "Privacy notice", description: "How LocalPlay handles browser storage, analytics, and account information." };
+export const metadata: Metadata = { title: "Privacy notice", description: "How LocalPlay handles browser storage, analytics, and account information.", alternates: { canonical: "/privacy" } };
 
 export default function PrivacyPage() {
   return (

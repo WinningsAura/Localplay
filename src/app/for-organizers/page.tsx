@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "../../components/SiteHeader";
 
-export const metadata: Metadata = { title: "For organizers", description: "List new programs or manage existing LocalPlay listings." };
+export const metadata: Metadata = { title: "For organizers", description: "List new programs or manage existing LocalPlay listings.", alternates: { canonical: "/for-organizers" } };
 
 export default function ForOrganizersPage() {
   return (

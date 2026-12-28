@@ -3,7 +3,7 @@ import SubmissionForm from "./submission-form";
 import styles from "./submission.module.css";
 import SiteHeader from "../../components/SiteHeader";
 
-export const metadata: Metadata = { title: "List your program", description: "Submit a local activity program for LocalPlay review." };
+export const metadata: Metadata = { title: "List your program", description: "Submit a local activity program for LocalPlay review.", alternates: { canonical: "/list-your-program" } };
 
 export default function ListYourProgram() {
   return <main className={styles.page}>
