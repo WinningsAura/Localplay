@@ -117,8 +117,11 @@ async function readDropIns(page, source, category) {
       return true;
     });
     if (!more) break;
-    await new Promise((resolve) => setTimeout(resolve, 1_800));
-    const next = await sessions();
+    let next = list;
+    for (let wait = 0; wait < 12 && next.length === list.length; wait += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      next = await sessions();
+    }
     if (next.length === list.length) break;
     list = next;
   }
@@ -431,7 +434,8 @@ try {
         console.log(`CATEGORY ${source.municipality} ${index} ${category} drop-ins ${found.length}`);
         continue;
       }
-      // Some towns fold away the classes in each group until "Show" is pressed.
+      // Some towns fold away the classes in each group until "Show" is pressed. A lone group opens by itself, and pressing then would close it.
+      await new Promise((resolve) => setTimeout(resolve, 3_500));
       for (let press = 0; press < 80; press += 1) {
         const pressed = await page.evaluate(() => {
           const button = [...document.querySelectorAll("a, button, span, div")].find((item) => !item.children.length && item.textContent.trim() === "Show" && item.getClientRects().length && !item.dataset.pressed);
@@ -443,6 +447,7 @@ try {
         if (!pressed) break;
         await new Promise((resolve) => setTimeout(resolve, 1_200));
       }
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
       for (let attempt = 0; attempt < 20; attempt += 1) {
         const loaded = await page.evaluate(() => {
           const link = document.querySelector("#load-more");
@@ -459,6 +464,7 @@ try {
         date: item.querySelector(".bm-group-item-desc .anchor span")?.textContent.trim() || "",
         sessions: item.querySelector(".class-sessions-number")?.textContent.trim() || "",
         occurrence: item.querySelector(".occurrence")?.textContent.trim() || "",
+        hours: [...item.querySelectorAll(".bm-group-item-desc span")].map((span) => span.textContent.trim().replace(/\s+/g, " ")).find((text) => /^\d{1,2}:\d\d [ap]m - \d{1,2}:\d\d [ap]m$/i.test(text)) || "",
         age: [...item.querySelectorAll(".bm-group-item-desc .anchor div > span")].map((span) => span.textContent.trim()).find((text) => /age|grade/i.test(text)) || "",
         location: item.querySelector(".bm-location-facility span")?.textContent.trim() || "",
         price: item.querySelector(".bm-course-price")?.textContent.trim() || "See current fee",
@@ -467,6 +473,7 @@ try {
         url: new URL(item.querySelector(".bm-details-button")?.getAttribute("href") || location.href, location.href).toString(),
       })).filter((item) => item.title));
       console.log(`CATEGORY ${source.municipality} ${index} ${category} classes ${rows.length}`);
+      if (/swim lessons/i.test(category) || !rows.length) console.log("PAGE", (await page.evaluate(() => document.body.innerText)).replace(/\s*\n\s*/g, " | ").replace(/\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}/g, "[phone]").replace(/[\w.+-]+@[\w.-]+/g, "[email]").split("Back |").pop().slice(0, 3500));
       const checked = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Toronto" }).format(new Date());
       for (const row of rows) {
         const style = presentation(category, row.title);
@@ -476,7 +483,7 @@ try {
           title: row.title,
           org: source.organization,
           place: row.location || source.municipality,
-          time: [row.date, row.sessions, row.occurrence].filter(Boolean).join(" · ") || "See program details",
+          time: [row.date, row.sessions, row.occurrence, row.hours].filter(Boolean).join(" · ") || "See program details",
           age: row.age || "See program details",
           price: row.price,
           accent: style.accent,
