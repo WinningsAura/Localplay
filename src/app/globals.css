@@ -3835,6 +3835,12 @@ footer {
   line-height: 1.5;
   font-weight: 500;
 }
+/* The descriptions fit on one line at laptop widths, and still wrap on anything narrower. */
+@media (min-width: 801px) {
+  .heroMessage .heroCopy > p {
+    max-width: none;
+  }
+}
 .heroScene {
   position: relative;
   width: 100%;
