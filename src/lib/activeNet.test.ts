@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { programFromActivity, type ActiveNetActivity } from "./activeNet";
+import { groupActivities, programFromActivity, type ActiveNetActivity } from "./activeNet";
 
 const where = { site: "ottawa", org: "City of Ottawa", municipality: "Ottawa", province: "Ontario", community: "Richmond" };
 const entry: ActiveNetActivity = {
@@ -32,4 +32,31 @@ test("handles open ages, one-year ranges and full classes", () => {
 test("does not invent missing details", () => {
   const program = programFromActivity({ ...entry, item: { ...entry.item, ages: "" }, detail: {}, price: {} }, where);
   assert.deepEqual([program.age, program.price, program.availability], ["See source for age details", "See current fee", "Check availability"]);
+});
+
+test("reads ages written with months, and open-ended ranges", () => {
+  const ageOf = (ages: string) => programFromActivity({ ...entry, item: { ...entry.item, ages } }, where).age;
+  assert.equal(ageOf("At least 8 but less than 12y 11m 4w"), "Ages 8–12");
+  assert.equal(ageOf("At least 1&#189; but less than 3y 11m 4w"), "Ages 1½–3");
+  assert.equal(ageOf("At least 13 but less than 99y 11m "), "Ages 13+");
+  assert.equal(ageOf("At least 18 but less than 100"), "Ages 18+");
+});
+
+test("shows Free only when the fee does not say otherwise", () => {
+  const priceOf = (price: ActiveNetActivity["price"]) => programFromActivity({ ...entry, price }, where).price;
+  assert.equal(priceOf({ free: true, estimate_price: "Free", prices: [] }), "Free");
+  assert.equal(priceOf({ free: true, estimate_price: "Contact for more details!", prices: [] }), "See current fee");
+  assert.equal(priceOf({ free: false, estimate_price: "$3.00", prices: [] }), "$3.00");
+});
+
+test("lists a class once when its time slots are booked separately", () => {
+  const second = { ...entry, id: "2", item: { ...entry.item, name: "2. Gymnastics – Rhythmic – Child", days_of_week: "Mon", date_range_end: "2027-03-08" }, detail: { ...entry.detail, space_status: "Full" } };
+  const other = { ...entry, id: "3", item: { ...entry.item, ages: "18 and up" } };
+  const town = { site: "activeinnisfil", org: "Town of Innisfil", municipality: "Innisfil", province: "Ontario" };
+  const [grouped, single] = groupActivities([entry, second, other], town);
+  assert.equal(grouped.time, "Sunday · 11:15 AM–12:00 PM | Monday · 11:15 AM–12:00 PM · Dates from January 10, 2027 to March 8, 2027");
+  assert.equal(grouped.availability, "Open");
+  assert.equal(grouped.sessionCount, 2);
+  assert.equal(grouped.place, "Richmond Memorial Community Centre, 6095 Perth Street");
+  assert.equal(single.age, "Ages 18+");
 });
