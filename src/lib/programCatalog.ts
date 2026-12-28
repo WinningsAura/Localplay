@@ -9,6 +9,7 @@ import { newmarketPrograms } from "../data/newmarketPrograms";
 import type { Program } from "../components/ProgramComparison";
 import { canonicalActivity, matchesActivity, matchesAgeGroup } from "./activityCategories";
 import { distanceKm, recordCoordinates, type Coordinates } from "./geo";
+import { isInPlace, withOfficialTown } from "./townNames";
 import { programId } from "./watchlist";
 
 const nearbyRadiusKm = 50;
@@ -66,7 +67,7 @@ const catalog: readonly Program[] = Object.freeze([
   ...bwgMunicipalPrograms,
   ...(activePrograms as Program[]),
   ...(simcoePrograms as Program[]),
-]);
+].map(withOfficialTown));
 
 export type CatalogAggregates = {
   programCount: number;
@@ -122,10 +123,6 @@ function locationKey(program: Program) {
   return `${program.municipality.trim().toLowerCase()}|${program.province.trim().toLowerCase()}`;
 }
 
-function locationMatches(program: Program, query: string) {
-  return `${program.place} ${program.municipality} ${program.province}`.toLowerCase().includes(query);
-}
-
 function compactProgram(program: Program): Program {
   const result: Program = {
     tag: program.tag, title: program.title, org: program.org, place: program.place,
@@ -154,7 +151,7 @@ export function searchCatalog(query: CatalogSearch) {
       const coordinates = recordCoordinates(program);
       return point && coordinates ? { ...program, distanceKm: distanceKm(point, coordinates) } : program;
     }
-    if (locationMatches(program, location)) return { ...program, exactLocationMatch: true };
+    if (isInPlace(program, location)) return { ...program, exactLocationMatch: true };
     const coordinates = recordCoordinates(program);
     if (!point || !coordinates) return null;
     const distance = distanceKm(point, coordinates);
