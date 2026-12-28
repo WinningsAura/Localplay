@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import HeroMessages from "../components/HeroMessages";
 import DiscoveryExperience from "../components/DiscoveryExperience";
 import AdBanner from "../components/AdBanner";
@@ -23,6 +24,9 @@ const provinceCodes: Record<string, string> = {
   Nunavut: "NU", Ontario: "ON", "Prince Edward Island": "PE", Quebec: "QC",
   Saskatchewan: "SK", Yukon: "YT",
 };
+// Search links such as /?activity=Gymnastics count as the home page.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 export default function Home() {
   const aggregates = getCatalogAggregates();
   const popularPrograms = Object.values(bundledProgramInterest.searches)

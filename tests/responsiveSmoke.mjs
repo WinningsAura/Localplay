@@ -50,6 +50,28 @@ try {
   results.push({ route: "/?activity=Team%20sports#discovery", viewport: "phone", searchPreserved: true, explicitLocationOptIn: true });
   await page.close();
 
+  const siteUrl = "https://www.localplay.ca";
+  const robots = await (await fetch(`${baseUrl}/robots.txt`)).text();
+  if (!robots.includes(`Sitemap: ${siteUrl}/sitemap.xml`)) throw new Error("robots.txt does not point to the sitemap.");
+  const sitemap = await (await fetch(`${baseUrl}/sitemap.xml`)).text();
+  const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
+  if (!paths.includes("/")) throw new Error("The sitemap does not list the home page.");
+  const canonicalOf = (html) => html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  for (const path of [...paths, "/?activity=Gymnastics"]) {
+    const response = await fetch(`${baseUrl}${path}`);
+    const html = await response.text();
+    const expected = new URL(new URL(path, siteUrl).pathname, siteUrl).href;
+    const canonical = canonicalOf(html);
+    if (!response.ok || !canonical || new URL(canonical).href !== expected) throw new Error(`${path} has an unexpected canonical address: ${canonical}`);
+    if (/<meta name="robots" content="noindex/.test(html)) throw new Error(`${path} is public but marked noindex.`);
+  }
+  for (const path of ["/admin/login", "/admin/reset-password", "/organizer/login", "/watchlist"]) {
+    const html = await (await fetch(`${baseUrl}${path}`)).text();
+    if (!/<meta name="robots" content="noindex/.test(html)) throw new Error(`${path} should be marked noindex.`);
+    if (paths.includes(path)) throw new Error(`${path} should not be in the sitemap.`);
+  }
+  results.push({ searchEngines: true, sitemap: paths });
+
   console.log(JSON.stringify({ baseUrl, checks: results }, null, 2));
 } finally {
   await browser.close();

@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { siteUrl } from "../lib/site";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: { default: "LocalPlay — Find activities near you", template: "%s — LocalPlay" },
   description: "Discover local sports, fitness, martial arts, classes and recreation for every age.",
 };
