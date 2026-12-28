@@ -78,6 +78,14 @@ function mergeSlots(slots: string[]) {
   return [...byHours].map(([hours, names]) => [[...names].sort((a, b) => weekOrder.indexOf(a) - weekOrder.indexOf(b)).join(", "), hours].filter(Boolean).join(" · "));
 }
 
+/** Keeps a long timetable readable, while still naming every day so the weekday filter finds it. */
+function shortTimetable(times: string[]) {
+  if (times.length <= 7) return times.join(" | ");
+  const shown = times.slice(0, 6).join(" | ");
+  const otherDays = weekOrder.filter((day) => !shown.includes(day) && times.some((time) => time.includes(day)));
+  return `${shown} | +${times.length - 6} more times${otherDays.length ? `, including ${otherDays.join(", ")}` : ""}`;
+}
+
 /** Turns an ActiveNet activity into a LocalPlay program using only what the booking site states. */
 export function programFromActivity(entry: ActiveNetActivity, where: { site: string; org: string; municipality: string; province: string; community?: string }) {
   const { item, detail, price } = entry;
@@ -126,7 +134,7 @@ export function groupActivities(entries: ActiveNetActivity[], where: Parameters<
     return {
       ...program,
       url: `https://anc.ca.apm.activecommunities.com/${where.site}/activity/search?onlineSiteId=0&activity_select_param=2&activity_keyword=${encodeURIComponent(program.title)}&viewMode=list`,
-      time: `${mergeSlots(slots).join(" | ")}${dates}`,
+      time: `${shortTimetable(mergeSlots(slots))}${dates}`,
       availability: open ? "Open" : states.size === 1 ? program.availability : "Check availability",
       sessionCount: slots.length,
     };

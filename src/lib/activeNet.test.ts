@@ -51,6 +51,13 @@ test("shows a drop-in's range of fees for residents", () => {
   assert.equal(programFromActivity({ ...entry, price }, where).price, "From $7.09 for residents ($7.09–$8.40)");
 });
 
+test("shortens a long timetable but still names every day", () => {
+  const slot = (id: number, days_of_week: string) => ({ ...entry, id: String(id), item: { ...entry.item, days_of_week, time_range: `${id}:00 PM - ${id}:30 PM` } });
+  const [program] = groupActivities([1, 2, 3, 4, 5, 6, 7, 8].map((id) => slot(id, id === 8 ? "Sat" : "Mon")), where);
+  assert.match(program.time, /Monday · 6:00 PM–6:30 PM \| \+2 more times, including Saturday · Dates from/);
+  assert.equal(program.sessionCount, 8);
+});
+
 test("reads fees from the description only when they are labelled", () => {
   const priceOf = (catalog_description: string) => programFromActivity({ ...entry, price: {}, detail: { ...entry.detail, catalog_description } }, where).price;
   assert.equal(priceOf("<p>Drop-in fees listed below.</p><p>Adult (18-59) - $4.75</p><p>Senior (60+) - $4.00</p>"), "From $4.00 ($4.00–$4.75)");
