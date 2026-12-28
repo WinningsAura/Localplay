@@ -172,7 +172,7 @@ function field(block: string, label: string) {
   return match ? cleanHtml(match[1]) : "";
 }
 
-function intelligenzCourses(html: string, pageUrl: string, location: string, province: string, checked: string, activityQuery: string) {
+function intelligenzCourses(html: string, pageUrl: string, location: string, province: string, checked: string) {
   const courses: StoredProgram[] = [];
   for (const detail of html.matchAll(/href=["']([^"']*\/booking\/CourseDetails\/(\d+)[^"']*)["']/gi)) {
     const before = html.slice(Math.max(0, (detail.index ?? 0) - 12_000), detail.index);
@@ -182,7 +182,7 @@ function intelligenzCourses(html: string, pageUrl: string, location: string, pro
     if (!title || /program registration|courses/i.test(title)) continue;
     const href = new URL(decode(detail[1]), pageUrl).toString();
     const nearby = before.slice(-7_000);
-    const [category, emoji, accent] = presentation(`${activityQuery} ${title}`);
+    const [category, emoji, accent] = presentation(title);
     const spaces = field(nearby, "Spaces");
     const start = field(nearby, "From");
     const end = field(nearby, "To");
@@ -194,13 +194,13 @@ function intelligenzCourses(html: string, pageUrl: string, location: string, pro
       discoveryId: `catalog-${new URL(href).hostname}-${detail[2]}`, tag: `${category.toUpperCase()} · ${spaces === "0" ? "WAITLIST / FULL" : spaces ? `${spaces} SPACES` : "CHECK AVAILABILITY"}`,
       title, org: /oshawa/i.test(pageUrl) ? "City of Oshawa" : new URL(pageUrl).hostname.replace(/^www\./, ""), place: dayRows.at(-2) || dayRows.at(-1) || location,
       time: schedule || "See source for current schedule", age, price: money || "See current fee", accent, emoji, url: href, checked,
-      activity: activityQuery || category, province, municipality: location, source: "Official registration catalogue",
+      activity: category, province, municipality: location, source: "Official registration catalogue",
     });
   }
   return [...new Map(courses.map((course) => [course.url, course])).values()];
 }
 
-async function expandOfficialCatalogs(sourceUrls: string[], location: string, province: string, checked: string, activity: string) {
+async function expandOfficialCatalogs(sourceUrls: string[], location: string, province: string, checked: string) {
   const municipalitySlug = location.toLowerCase().replace(/[^a-z0-9]+/g, "");
   const candidates = [...new Set([
     ...sourceUrls.slice(0, 8),
@@ -223,7 +223,7 @@ async function expandOfficialCatalogs(sourceUrls: string[], location: string, pr
     const pages = await Promise.all(batch.map(async (url) => ({ url, html: await fetchPage(url) })));
     for (const { url, html } of pages) {
       if (!html) continue;
-      courses.push(...intelligenzCourses(html, url, location, province, checked, activity));
+      courses.push(...intelligenzCourses(html, url, location, province, checked));
       const host = new URL(url).host;
       for (const link of absoluteLinks(html, url)) {
         if (new URL(link).host === host && /\/category\/browse\//i.test(link) && !visited.has(link) && !queue.includes(link)) queue.push(link);
@@ -422,7 +422,7 @@ export async function POST(request: Request) {
       const org = providerOrganizationName(title, url, location);
       return { discoveryId: randomUUID(), tag: `${category.toUpperCase()} · CHECK AVAILABILITY`, title, org, place: community || location, time: "See source for current schedule", age: "See source for age details", price: "See current fee", accent, emoji, url, checked, activity: activity || category, province, municipality: location, ...geography, ...coordinates, source: "Online discovery — verify with provider" };
     }).filter((item) => /^https?:\/\//.test(item.url));
-    const catalogPrograms = await expandOfficialCatalogs(providerResults.map((item) => item.url), location, province, checked, activity);
+    const catalogPrograms = await expandOfficialCatalogs(providerResults.map((item) => item.url), location, province, checked);
     const programKey = (item: Pick<StoredProgram, "url" | "title">) => `${item.url}|${item.title.trim().toLowerCase()}`;
     const discovered = [...new Map([...catalogPrograms, ...providerResults].map((item) => [programKey(item), item])).values()];
     let next: StoredProgram[] = [];
