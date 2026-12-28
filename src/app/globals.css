@@ -4198,7 +4198,7 @@ footer {
     overflow-wrap: anywhere;
   }
   .heroMessage.residents h1 {
-    font-size: clamp(26px, 8.25vw, 34px);
+    font-size: clamp(22px, 7.5vw, 34px);
     letter-spacing: -2px;
   }
   .heroAudience {
