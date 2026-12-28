@@ -61,7 +61,15 @@ export function providerLimits() {
   };
 }
 
-export async function reserveProviderUsage(provider: DiscoveryProvider, amount = 1) {
+/** The monthly total the owner allows for searches run from the admin API. Zero, the default, keeps them off. */
+export function googleSearchLimit() {
+  return cappedPositiveInteger(process.env.LOCALPLAY_GOOGLE_SEARCH_LIMIT, 0, 100);
+}
+
+export const readProviderUsage = () => readDocument<DiscoveryUsage>(usageKey, emptyUsage);
+
+/** Counts a request before it is sent, so failed requests count too. A ceiling can only lower the monthly limit. */
+export async function reserveProviderUsage(provider: DiscoveryProvider, amount = 1, ceiling = Infinity) {
   let allowed = false;
   const limits = providerLimits();
   const usage = await updateDocument<DiscoveryUsage>(usageKey, emptyUsage, (current) => {
@@ -85,7 +93,7 @@ export async function reserveProviderUsage(provider: DiscoveryProvider, amount =
     const field = provider === "google" ? "googleRequests" : "tavilyCredits";
     const dailyField = provider === "google" ? "googleRequestsToday" : "tavilyCreditsToday";
     if (provider === "tavily" && process.env.LOCALPLAY_TAVILY_PAUSED_MONTH === month) return normalized;
-    const limit = limits[provider];
+    const limit = Math.min(limits[provider], ceiling);
     const dailyLimit = provider === "google" ? limits.googleDaily : limits.tavilyDaily;
     if (normalized[field] + amount > limit || normalized[dailyField] + amount > dailyLimit) return normalized;
     allowed = true;

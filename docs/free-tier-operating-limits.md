@@ -36,6 +36,10 @@ Code enforces these maximums even when environment variables request more:
 - Google Places: 25 requests/day and 750 requests/month.
 - Tavily: 25 credits/day and 750 credits/month.
 
+- Google searches run by an administrator (`/api/admin/google-search`): off until `LOCALPLAY_GOOGLE_SEARCH_LIMIT` is set, then at most that many a month, never above 100. They share the 25 a day above, never use Tavily, and need none of the opt-ins below.
+
+These count only requests sent by this site. A daily quota in Google Cloud is the only limit that covers every use of the key.
+
 The existing paused-month safeguard still applies. Raising an environment variable cannot bypass the code ceiling.
 
 ## Explicit opt-ins
