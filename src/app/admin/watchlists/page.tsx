@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import AdminNavigation from "../../../components/AdminNavigation";
+import { describeVisitorLocation, type VisitorLocationSource } from "../../../lib/visitorLocation";
 
 type Stats = {
   verifiedUsers: number;
@@ -41,7 +42,7 @@ type Stats = {
     programType: string;
     province: string;
     userLocation: string;
-    locationSource: "manual" | "browser" | "unavailable";
+    locationSource: VisitorLocationSource;
   }[];
   enrichmentQueue: {
     id: string;
@@ -449,14 +450,8 @@ export default function AdminWatchlists() {
                             <td>{search.activity || "Any"}</td>
                             <td>{search.locationInput || "Not entered"}</td>
                             <td>
-                              {search.userLocation}
-                              <small>
-                                {search.locationSource === "browser"
-                                  ? "Approximate browser location"
-                                  : search.locationSource === "manual"
-                                    ? "Manually entered"
-                                    : "Unavailable"}
-                              </small>
+                              {describeVisitorLocation(search).place}
+                              <small>{describeVisitorLocation(search).note}</small>
                             </td>
                             <td>{search.age || "Any"}</td>
                             <td>{search.programType || "Any"}</td>
