@@ -15,7 +15,7 @@ type Program = { discoveryId: string; title: string; url: string; municipality: 
 
 const agent = "ProgramDetailsBot";
 const userAgent = `Mozilla/5.0 (compatible; ${agent}/1.0)`;
-const workers = 5;
+const workers = 8;
 const pauseMs = 2_500;
 const pagesPerSite = 60;
 const longestCrawlDelay = 20;
@@ -133,7 +133,7 @@ async function main() {
           count(`page:${outcome.status}`);
           for (const { program, missing } of entries) {
             if (!outcome.page) { count("programsNotRead"); continue; }
-            const { found, details, unclear } = detailsFromPage(outcome.page, program.title, missing);
+            const { found, details, unclear } = detailsFromPage(outcome.page, program.title, missing, new Date(), program.municipality);
             count(found ? "programFoundOnPage" : "programNotClearOnPage");
             for (const detail of details) { count(`${detail.field}FromPage`); report({ id: program.discoveryId, url: program.url, title: program.title, ...detail }); }
             for (const field of unclear) count(`${field}Unclear`);

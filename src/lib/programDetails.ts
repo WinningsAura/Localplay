@@ -16,10 +16,11 @@ const squash = (value: string) => value.replace(/\s+/g, " ").trim();
 const withoutContacts = (value: string) => value.replace(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/gi, "[email]").replace(/(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/g, "[phone]");
 const quoteOf = (value: string) => withoutContacts(squash(value)).slice(0, 240);
 
-const unit = "(?:years? old|years? of age|years?|yrs?\\.?|y\\/?o|months?|mos?\\.?)";
-const ageRange = new RegExp(`\\b(\\d{1,2}(?:\\.5)?)\\s*(${unit})?\\s*(?:-|–|—|to)\\s*(\\d{1,2}(?:\\.5)?)\\s*(${unit})`, "gi");
+// The word boundary stops "4-12 Mon" from reading as months.
+const unit = "(?:years? old|years? of age|years?|yrs?|y\\/?o|months?|mos?)\\b\\.?";
+const ageRange = new RegExp(`(?<![\\d.$])(\\d{1,2}(?:\\.5)?)\\s*(${unit})?\\s*(?:-|–|—|to)\\s*(\\d{1,2}(?:\\.5)?)\\s*(${unit})`, "gi");
 const agesRange = /\bages?\s*:?\s*(\d{1,2}(?:\.5)?)\s*(?:-|–|—|to|through)\s*(\d{1,2}(?:\.5)?)\b(?!\s*(?:months?|mos?\b|%|:))/gi;
-const agePlus = new RegExp(`\\b(?:ages?\\s*:?\\s*)?(\\d{1,2})\\s*(${unit})?\\s*(?:\\+|and (?:up|over|older)|& (?:up|over|older))(?!\\s*\\d)`, "gi");
+const agePlus = new RegExp(`(?<![\\d.$])\\b(?:ages?\\s*:?\\s*)?(\\d{1,2}(?:\\.5)?)\\s*(${unit})?\\s*(?:\\+|and (?:up|over|older)|& (?:up|over|older))(?!\\s*\\d)`, "gi");
 const grades = /\bgrades?\s*:?\s*(JK|SK|K|\d{1,2})\s*(?:-|–|—|to)\s*(\d{1,2})\b/gi;
 const months = (value?: string) => /^mo/i.test(value || "");
 
@@ -57,7 +58,7 @@ export function ageFromTitle(title: string): Detail | null {
   return { field: "age", value: [...found.keys()][0], quote: quoteOf(title), method: "title" };
 }
 
-const otherCharge = /deposit|late fee|late pick|nsf|refund|cancel|withdraw|discount|save|saving|\boff\b|donat|scholarship|gift|sponsor|insurance|uniform|equipment|jersey|rental|admin(?:istration)? fee|processing|tax credit|subsid|bursar|per km|parking|raised|prize|surcharge|non-?resident|sibling|voucher|coupon|earn|grant|membership|drop-?in|trial|budget|value of|worth|valued|shipping/i;
+const otherCharge = /deposit|late fee|late pick|nsf|refund|cancel|withdraw|discount|save|saving|\boff\b|donat|scholarship|gift|sponsor|insurance|uniform|equipment|jersey|rental|admin(?:istration)? fee|processing|tax credit|subsid|bursar|per km|parking|raised|prize|surcharge|non-?resident|sibling|voucher|coupon|earn|grant|membership|drop-?in|trial|budget|value\b|worth|valued|shipping|non-?members?|per hour|\/ ?h(?:ou)?r|each additional|early bird|spend|bonus|minimum|fundrais/i;
 function pricesIn(text: string) {
   const found = new Map<string, number>();
   for (const match of text.matchAll(/(?:from\s+)?(?:CA?D?)?\$\s?(\d{1,3}(?:,\d{3})+|\d{1,5})(\.\d{2})?(?!\d)(\s*(?:\+|plus)\s*(?:HST|GST|tax)|\s*(?:\/|per |a )\s*(?:session|class|lesson|week|month|day|person|child|player|participant|season|term|year)\b)?/gi)) {
@@ -74,12 +75,14 @@ function pricesIn(text: string) {
 const day = "(?:Mon(?:day)?|Tue(?:s(?:day)?)?|Wed(?:nesday)?|Thu(?:rs?(?:day)?)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)s?\\b\\.?";
 const clock = "\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\b\\.?|p\\.?m\\b\\.?)";
 const slot = new RegExp(`\\b${day}(?:\\s*(?:,|&|and|/|-|–|to|through)\\s*${day})*[\\s,:@|·(–-]*(?:from |at )?\\d{1,2}(?::\\d{2})?\\s*(?:a\\.?m\\b\\.?|p\\.?m\\b\\.?)?\\s*(?:-|–|—|to)\\s*${clock}`, "gi");
-const openingHours = /\b(?:office|hours|open(?:ing)?|closed|front desk|reception|pro ?shop|public skat|call us|contact|support|store|lobby|building)\b/i;
+const openingHours = /\b(?:drop[ -]?off|pick[ -]?up|extended care|office|hours|open(?:ing)?|closed|front desk|reception|pro ?shop|public skat|call us|contact|support|store|lobby|building)\b/i;
 function schedulesIn(text: string) {
   const found = new Map<string, number>();
+  let rejected = -Infinity;
   for (const match of text.matchAll(slot)) {
     const before = text.slice(Math.max(0, match.index! - 120), match.index!);
-    if (openingHours.test(before) || openingHours.test(match[0])) continue;
+    // A list of opening hours continues for several lines after the word that gives it away.
+    if (match.index! - rejected < 300 || openingHours.test(before) || openingHours.test(match[0]) || /12(?::00)?\s*a\.?m/i.test(match[0]) || /^[\s,|]*\d{1,2}:\d{2}/.test(text.slice(match.index! + match[0].length))) { rejected = match.index!; continue; }
     found.set(squash(match[0]), match.index!);
   }
   return found;
@@ -89,6 +92,13 @@ const generic = new Set(["home", "welcome", "programs", "program", "classes", "a
 /** The parts of a stored title that could name the program, without the site name after a separator. */
 function names(title: string) {
   return title.split(/\s+[|–—•·]\s+|\s+::\s+|\s+-\s+|\s*\.{3}\s*$/).map(plain).filter((part) => part.length >= 6 && !generic.has(part));
+}
+
+const overviewWords = new Set("program programs class classes lesson lessons camp camps sport sports recreation activity activities league leagues schedule schedules date dates fee fees rate rates pricing registration register home youth adult adults kids children child teen teens senior seniors location locations about faq calendar events event drop in and of the city town our for all a at to summer fall winter spring march break holiday indoor outdoor 2025 2026 2027".split(" "));
+/** "Sports | City of Oshawa" covers many programs, so one price or age on it proves little. */
+function isOverview(title: string, municipality: string) {
+  const town = new Set(plain(municipality).split(" "));
+  return (names(title)[0] || plain(title)).split(" ").every((word) => overviewWords.has(word) || town.has(word));
 }
 
 /** Returns the part of the page about this program, or null when the page isn't clearly about it. */
@@ -148,9 +158,10 @@ function outOfDate(text: string, now: Date) {
   return years.length > 0 && Math.max(...years) < now.getUTCFullYear();
 }
 
-export function detailsFromPage(page: PageSnapshot, programTitle: string, missing: DetailField[], now = new Date()): { found: boolean; details: Detail[]; unclear: DetailField[] } {
+export function detailsFromPage(page: PageSnapshot, programTitle: string, missing: DetailField[], now = new Date(), municipality = ""): { found: boolean; details: Detail[]; unclear: DetailField[] } {
   const details = fromStructured(page.structured, programTitle, now).filter((item) => missing.includes(item.field));
   const section = programSection(page, programTitle);
+  const overview = Boolean(section?.whole) && isOverview(programTitle, municipality);
   const unclear: DetailField[] = [];
   if (section) for (const field of missing) {
     if (details.some((item) => item.field === field)) continue;
@@ -158,11 +169,11 @@ export function detailsFromPage(page: PageSnapshot, programTitle: string, missin
     const read = field === "age" ? agesIn : field === "price" ? pricesIn : schedulesIn;
     const all = read(section.text);
     const add = (value: string, index: number, method: Detail["method"]) => details.push({ field, value, quote: quoteOf(section.text.slice(Math.max(0, index - 80), index + value.length + 80)), method });
-    if (all.size === 1) { const [[value, index]] = all; add(value, index, "single"); continue; }
+    if (all.size === 1 && !overview && (!section.whole || [...all.values()][0] < 2_000)) { const [[value, index]] = all; add(value, index, "single"); continue; }
     if (all.size > 1 && field === "time" && all.size <= 3 && !section.whole) { add([...all.keys()].join("; "), [...all.values()][0], "single"); continue; }
     const label = field === "age" ? /^\s*(?:ages?|age (?:group|range))\s*:/i : field === "price" ? /^\s*(?:price|cost|fees?|tuition|registration fee|program fee)\s*:/i : /^\s*(?:when|schedule|days?(?: (?:and|&) times?)?|times?)\s*:/i;
     const labelled = new Map(section.text.split("\n").filter((line) => label.test(line)).flatMap((line) => [...read(line).keys()].map((value) => [value, line] as const)));
-    if (labelled.size === 1) { const [[value, line]] = labelled; add(value, section.text.indexOf(line), "labelled"); }
+    if (labelled.size === 1 && !overview) { const [[value, line]] = labelled; add(value, section.text.indexOf(line), "labelled"); }
     else if (all.size) unclear.push(field);
   }
   return { found: Boolean(section) || details.length > 0, details, unclear };
