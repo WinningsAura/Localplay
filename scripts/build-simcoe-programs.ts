@@ -14,14 +14,14 @@ type Program = { title: string; org: string; url: string; activity: string; muni
 
 const output = path.join(process.cwd(), "data", "simcoe-programs.json");
 const bradford = path.join(process.cwd(), "data", "bwg-active-programs.json");
-const activeNetTowns: Record<string, { org: string; municipality: string }> = {
-  townofbwg: { org: "Town of Bradford West Gwillimbury", municipality: "Bradford West Gwillimbury" },
-  activeinnisfil: { org: "Town of Innisfil", municipality: "Innisfil" },
-  barrie: { org: "City of Barrie", municipality: "Barrie" },
-  cityoforillia: { org: "City of Orillia", municipality: "Orillia" },
+const activeNetTowns: Record<string, { org: string; municipality: string; latitude: number; longitude: number }> = {
+  townofbwg: { org: "Town of Bradford West Gwillimbury", municipality: "Bradford West Gwillimbury", latitude: 44.1142, longitude: -79.5617 },
+  activeinnisfil: { org: "Town of Innisfil", municipality: "Innisfil", latitude: 44.3009, longitude: -79.611 },
+  barrie: { org: "City of Barrie", municipality: "Barrie", latitude: 44.3894, longitude: -79.6903 },
+  cityoforillia: { org: "City of Orillia", municipality: "Orillia", latitude: 44.6082, longitude: -79.4197 },
 };
-// Bookings that nobody joins as an activity.
-const notAnActivity = /\bbooths?\b|\bvendors?\b|\bstaff\b|\bmeal kits?\b|\bgift cards?\b|\blocker\b|\brentals?\b|\bpermits?\b|\bvolunteer application\b|\bsneak peek\b/i;
+// Cancelled classes, and bookings that nobody joins as an activity.
+const notAnActivity = /\bca[nm]cell?ed\b|\bbirthday part(?:y|ies)\b|\bvolunteer program\b|\breservation request\b|1:1 support|^assistant instructors$|\bbooths?\b|\bvendors?\b|\bstaff\b|\bmeal kits?\b|\bgift cards?\b|\blocker\b|\brentals?\b|\bpermits?\b|\bvolunteer application\b|\bsneak peek\b/i;
 
 function tidyAge(value: string) {
   const text = value.replace(/^Ages?:?\s*/i, "").replace(/,\s*(?:Co-?ed|Mixed)\.?$/i, "").trim();
@@ -58,6 +58,7 @@ async function main() {
   if (!folder) throw new Error("Give the folder that holds the readings.");
   const checked = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Toronto" }).format(new Date());
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(new Date());
+  const nextYear = `${Number(today.slice(0, 4)) + 1}${today.slice(4)}`;
   const read: Program[] = [];
   const skipped: string[] = [];
   const activities = new Map<string, ActiveNetActivity[]>();
@@ -67,16 +68,23 @@ async function main() {
     const lines = text.split("\n");
     read.push(...lines.filter((line) => line.startsWith("PROGRAM {")).map((line) => tidy(JSON.parse(line.slice(8).replace(/(?:\u00a0|\\u00a0)+/g, " ")))));
     const site = lines.find((line) => line.startsWith("SUMMARY {"));
-    if (site) activities.set(JSON.parse(site.slice(8)).site, lines.filter((line) => line.startsWith("ACTIVITY {")).map((line) => JSON.parse(line.slice(9))));
+    if (!site) continue;
+    const { site: key } = JSON.parse(site.slice(8)) as { site: string };
+    const found = lines.filter((line) => line.startsWith("ACTIVITY {")).map((line) => JSON.parse(line.slice(9)) as ActiveNetActivity);
+    // A large site is read in parts, so one activity can turn up in two of them.
+    activities.set(key, [...new Map([...(activities.get(key) || []), ...found].map((entry) => [entry.id, entry])).values()]);
   }
   for (const [site, entries] of activities) {
     const town = activeNetTowns[site];
     if (!town) throw new Error(`Add ${site} to the list of ActiveNet towns.`);
     const current = entries.filter((entry) => {
       const last = entry.item.date_range_end || entry.item.date_range_start;
-      return !last || last >= today;
+      // Barrie lists its ice times years ahead.
+      return (!last || last >= today) && entry.item.date_range_start <= nextYear;
     });
-    read.push(...groupActivities(current, { site, province: "Ontario", ...town }));
+    const { latitude, longitude, ...where } = town;
+    // Without a building, a program is placed at the centre of its town.
+    read.push(...groupActivities(current, { site, province: "Ontario", ...where }).map((program) => ({ latitude, longitude, ...program })));
   }
   const usable = read.filter((program) => { const keep = !notAnActivity.test(program.title); if (!keep) skipped.push(program.title); return keep; });
   const programs = [...new Map(usable.map((program) => [`${program.org}|${program.title}|${program.place}|${program.time}|${program.age}`.toLowerCase(), {
