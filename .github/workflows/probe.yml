@@ -16,6 +16,4 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: sudo apt-get install -y poppler-utils
       - run: npx tsx scripts/probe.ts
