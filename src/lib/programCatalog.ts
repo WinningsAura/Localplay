@@ -2,6 +2,7 @@ import "server-only";
 
 import activePrograms from "../../data/bwg-active-programs.json";
 import simcoePrograms from "../../data/simcoe-programs.json";
+import cityPrograms from "../../data/city-programs.json";
 import listings from "../../data/listings.json";
 import discoveredPrograms from "../../data/discovered-programs.json";
 import { bwgMunicipalPrograms } from "../data/bwgMunicipalPrograms";
@@ -67,6 +68,7 @@ const catalog: readonly Program[] = Object.freeze([
   ...bwgMunicipalPrograms,
   ...(activePrograms as Program[]),
   ...(simcoePrograms as Program[]),
+  ...(cityPrograms as Program[]),
 ].map(withOfficialTown));
 
 export type CatalogAggregates = {

@@ -72,4 +72,7 @@ for (const name of ["admin-account", "login-codes", "subscribers"]) {
   assert.equal(response.status, 200);
   assert.doesNotMatch(JSON.stringify(response.data), /hash|"salt"/i, `${name} must not reveal secrets.`);
 }
+const search = (authorization) => fetch(`${base}/api/admin/google-search`, { method: "POST", headers: { ...json, authorization }, body: JSON.stringify({ action: "search", location: "Barrie", province: "Ontario", activity: "Dance" }) });
+assert.equal((await search("Bearer wrong")).status, 401);
+assert.equal((await search(`Bearer ${key}`)).status, 503, "Google searches stay off until a limit is set.");
 console.log("Data API checks passed.");

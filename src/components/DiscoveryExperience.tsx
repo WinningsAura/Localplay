@@ -377,13 +377,18 @@ export default function DiscoveryExperience({
         // LocalPlay's own villages are in Ontario, so "Alliston" is not mistaken for the one in Prince Edward Island.
         const expectedProvince =
           province || (townForVillage(location) ? "Ontario" : "");
-        const eligibleCandidates = expectedProvince
+        const inProvince = expectedProvince
           ? candidates.filter(
               (candidate) =>
                 normalizedPlace(candidate.province) ===
                 normalizedPlace(expectedProvince),
             )
           : candidates;
+        // A suburb such as Stittsville can come back twice, once under its city, a few kilometres apart.
+        const eligibleCandidates = inProvince.filter(
+          (candidate, index) =>
+            index === 0 || distanceKm(inProvince[0], candidate) > 10,
+        );
         if (eligibleCandidates.length > 1) {
           setLocationCandidates(eligibleCandidates);
           setSearchPoint(null);

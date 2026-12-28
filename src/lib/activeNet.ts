@@ -111,6 +111,10 @@ export function programFromActivity(entry: ActiveNetActivity, where: { site: str
   };
 }
 
+// Cancelled classes, and bookings that nobody joins as an activity.
+const notAnActivity = /\bca[nm]cell?ed\b|\bbirthday part(?:y|ies)\b|\bvolunteer program\b|\breservation request\b|1:1 support|^assistant instructors$|\bbooths?\b|\bvendors?\b|\bstaff\b|\bmeal kits?\b|\bgift cards?\b|\blocker\b|\brentals?\b|\bpermits?\b|\bvolunteer application\b|\bsneak peek\b|\binclusion intake\b|\bintake request\b|\bholiday special\b/i;
+export const isNotAnActivity = (title: string) => notAnActivity.test(title);
+
 /** Lists a class once when the town books each of its time slots separately. */
 export function groupActivities(entries: ActiveNetActivity[], where: Parameters<typeof programFromActivity>[1]) {
   const groups = new Map<string, { entry: ActiveNetActivity; program: ReturnType<typeof programFromActivity> }[]>();

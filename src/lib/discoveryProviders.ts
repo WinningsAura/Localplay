@@ -114,14 +114,18 @@ export function trustedWebUrl(value: string) {
   } catch { return false; }
 }
 
-export async function searchGooglePlaces(location: string, province: string, activity = "") {
+export type SearchArea = { south: number; west: number; north: number; east: number };
+
+/** One request returns up to 20 places and is never retried. An area leaves out places beyond its edges. */
+export async function searchGooglePlaces(location: string, province: string, activity = "", options: { area?: SearchArea; ceiling?: number } = {}) {
+  const { area, ceiling } = options;
   const focus = activity || "recreation sports clubs classes camps community programs";
   const query = `${focus} organizations classes registration in ${location}, ${province || "Canada"}`;
-  const cacheKey = `v4:${normalizedKey(query)}`;
+  const cacheKey = `v4:${normalizedKey(query)}${area ? `|${JSON.stringify(area)}` : ""}`;
   const cached = await readProviderCache<GooglePlaceCandidate[]>("google", cacheKey);
   if (cached) return { results: cached, cached: true, limited: false };
   if (!process.env.GOOGLE_PLACES_API_KEY) return { results: [], cached: false, limited: false, unavailable: true };
-  const reservation = await reserveProviderUsage("google");
+  const reservation = await reserveProviderUsage("google", 1, ceiling);
   if (!reservation.allowed) return { results: [], cached: false, limited: true };
 
   const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
@@ -131,7 +135,10 @@ export async function searchGooglePlaces(location: string, province: string, act
       "X-Goog-Api-Key": process.env.GOOGLE_PLACES_API_KEY,
       "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types,places.googleMapsUri,places.websiteUri,places.nationalPhoneNumber,places.businessStatus",
     },
-    body: JSON.stringify({ textQuery: query, pageSize: 20, languageCode: "en", regionCode: "CA" }),
+    body: JSON.stringify({
+      textQuery: query, pageSize: 20, languageCode: "en", regionCode: "CA",
+      ...(area ? { locationRestriction: { rectangle: { low: { latitude: area.south, longitude: area.west }, high: { latitude: area.north, longitude: area.east } } } } : {}),
+    }),
     signal: AbortSignal.timeout(15_000),
   });
   const data = await response.json() as GoogleResponse;

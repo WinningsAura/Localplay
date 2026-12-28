@@ -5,8 +5,8 @@ const towns: Record<string, string> = {
   beeton: "New Tecumseth",
   tottenham: "New Tecumseth",
 };
-/** Offered in the search box. Bradford is left out, because typing it already finds the official name. */
-export const searchableVillages = ["Alliston", "Beeton", "Tottenham"];
+/** Offered in the search box; Barrhaven and Stittsville are parts of Ottawa. Bradford is left out, because typing it already finds the official name. */
+export const searchableVillages = ["Alliston", "Beeton", "Tottenham", "Barrhaven", "Stittsville"];
 
 const villageName = (value: string) => value.trim().toLowerCase().replace(/,\s*(?:on|ontario)$/, "");
 
@@ -22,6 +22,8 @@ export function withOfficialTown<T extends { municipality: string; province: str
 /** Whether a record is in the searched place: it names the place, or belongs to the searched village's town. */
 export function isInPlace(record: { place?: string; address?: string; municipality: string; province: string }, location: string) {
   const query = location.trim().toLowerCase();
-  return `${record.place ?? ""} ${record.address ?? ""} ${record.municipality} ${record.province}`.toLowerCase().includes(query)
+  const names = `${record.place ?? ""} ${record.address ?? ""} ${record.municipality} ${record.province}`.toLowerCase();
+  // "Richmond" is a village in Ottawa and a city in British Columbia, not Richmond Hill.
+  return (query === "richmond" ? names.replaceAll("richmond hill", "") : names).includes(query)
     || (record.province.toLowerCase() === "ontario" && record.municipality === townForVillage(query));
 }
