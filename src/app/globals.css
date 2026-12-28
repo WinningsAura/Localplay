@@ -3813,6 +3813,20 @@ footer {
   display: inline;
   white-space: normal;
 }
+/* Laptop and wider: each headline stays on one line, using the full card width.
+   Georgia is wider than the fallback serif, so the 760px text column is too narrow. */
+@media (min-width: 801px) {
+  .heroCopy {
+    max-width: none;
+  }
+  .heroMessage h1 {
+    font-size: clamp(38px, 3.7vw, 50px);
+    white-space: nowrap;
+  }
+  .heroMessage.residents h1 .headlineLine {
+    white-space: nowrap;
+  }
+}
 .heroMessage .heroCopy > p {
   max-width: 560px;
   margin: 0;
