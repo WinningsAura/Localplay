@@ -20,13 +20,6 @@ const recDeskSources = [
 
 const activeNetSources = [
   {
-    municipality: "Bradford West Gwillimbury",
-    organization: "Town of Bradford West Gwillimbury",
-    url: "https://anc.ca.apm.activecommunities.com/townofbwg/activity/search?onlineSiteId=0&activity_select_param=2&viewMode=list",
-    latitude: 44.1142,
-    longitude: -79.5644,
-  },
-  {
     municipality: "Innisfil",
     organization: "Town of Innisfil",
     url: "https://anc.ca.apm.activecommunities.com/activeinnisfil/activity/search?onlineSiteId=0&activity_select_param=2&viewMode=list",
@@ -91,6 +84,95 @@ function availability(title, remaining, action) {
   if (Number.isFinite(spots) && spots > 3) return "Open";
   if (/register now/.test(text)) return "Open";
   return "Check availability";
+}
+
+/** Reads about three weeks of a drop-in timetable and lists each activity once with its weekly times. */
+async function readDropIns(page, source, category) {
+  const lastDay = new Date(Date.now() + 21 * 86_400_000);
+  const sessions = () => page.evaluate(() => {
+    let date = "";
+    const found = [];
+    for (const item of document.querySelectorAll(".bm-marker-row, .bm-class-container")) {
+      if (item.classList.contains("bm-marker-row")) { date = item.textContent.trim().replace(/\s+/g, " "); continue; }
+      const lines = [...item.querySelectorAll(".bm-group-item-desc .anchor span")].map((span) => span.textContent.trim().replace(/\s+/g, " ")).filter(Boolean);
+      const button = item.querySelector(".bm-class-details");
+      found.push({
+        date, title: item.querySelector(".bm-class-title")?.textContent.trim().replace(/\s+/g, " ") || "",
+        time: lines.find((line) => /\d:\d\d [ap]m/i.test(line)) || "",
+        place: item.querySelector(".location-block span")?.textContent.trim().replace(/\s+/g, " ") || "",
+        price: lines.find((line) => /^\$|no fee|^free/i.test(line)) || "",
+        age: lines.find((line) => /\bage|\byears?\b|\byrs?\b/i.test(line)) || "",
+        link: button?.getAttribute("onclick")?.match(/'([^']+)'/)?.[1] || "",
+      });
+    }
+    return found;
+  });
+  const dayOf = (text) => new Date(`${text.replace(/^\w+,\s*/, "").replace(/(\d)(?:st|nd|rd|th)/, "$1")} 12:00 UTC`);
+  let list = await sessions();
+  for (let attempt = 0; attempt < 40 && list.length && dayOf(list.at(-1).date) < lastDay; attempt += 1) {
+    const more = await page.evaluate(() => {
+      const link = document.querySelector("#load-more");
+      if (!link || getComputedStyle(link).display === "none") return false;
+      link.click();
+      return true;
+    });
+    if (!more) break;
+    let next = list;
+    for (let wait = 0; wait < 12 && next.length === list.length; wait += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+      next = await sessions();
+    }
+    if (next.length === list.length) break;
+    list = next;
+  }
+  const groups = new Map();
+  for (const session of list.filter((item) => item.title && item.time && item.date)) {
+    // "Alliston Arena - Hall - Alliston Arena" repeats the building.
+    const parts = session.place.split(" - ");
+    if (parts.length > 1 && parts[0].toLowerCase() === parts.at(-1).toLowerCase()) parts.pop();
+    const place = parts.join(" - ") || source.municipality;
+    const key = `${session.title}|${place}|${session.price}`.toLowerCase();
+    if (!groups.has(key)) groups.set(key, { ...session, place, sessions: [] });
+    groups.get(key).sessions.push(session);
+  }
+  const longDate = (date) => date.toLocaleDateString("en-CA", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
+  const week = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const checked = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Toronto" }).format(new Date());
+  const programs = [];
+  for (const group of groups.values()) {
+    const byHours = new Map();
+    for (const session of group.sessions) {
+      const hours = session.time.toUpperCase().replace(/\b0(\d:)/g, "$1").replace(/\s*-\s*/, "–");
+      byHours.set(hours, (byHours.get(hours) || new Set()).add(dayOf(session.date).toLocaleDateString("en-CA", { timeZone: "UTC", weekday: "long" })));
+    }
+    const times = [...byHours].map(([hours, days]) => `${week.filter((day) => days.has(day)).join(", ")} · ${hours}`);
+    const dates = group.sessions.map((session) => dayOf(session.date)).sort((a, b) => a - b);
+    const shown = times.length > 7 ? times.slice(0, 6) : times;
+    const missing = week.filter((day) => !shown.join().includes(day) && times.join().includes(day));
+    const more = times.length > shown.length ? ` | +${times.length - shown.length} more times${missing.length ? `, including ${missing.join(", ")}` : ""}` : "";
+    const style = presentation(category, group.title);
+    const link = group.sessions.at(-1).link;
+    programs.push({
+      tag: `${style.activity.toUpperCase()} · DROP-IN`, title: group.title.replace(/\s*#\d+\s*$/, ""), org: source.organization, place: group.place,
+      time: `${shown.join(" | ")}${more} · Timetable seen for ${longDate(dates[0])} to ${longDate(dates.at(-1))}`,
+      // "$0.00 - $8.25" starts at zero for pass holders, so showing it first would read as free.
+      age: group.age || "See program details", price: group.price.replace(/^\$0\.00 - (?=\$)/, "Up to ") || "See current fee",
+      accent: style.accent, emoji: style.emoji, url: link ? new URL(link, source.url).toString() : source.url, checked, activity: style.activity, province: "Ontario",
+      municipality: source.municipality, latitude: source.latitude, longitude: source.longitude, source: "Official PerfectMind public catalogue",
+      sessionCount: new Set(group.sessions.map((session) => `${dayOf(session.date).getUTCDay()} ${session.time}`)).size, availability: "Drop-in",
+    });
+  }
+  // The timetable rarely gives an age, but each session's own page does.
+  for (const program of programs.filter((item) => item.age === "See program details" && item.url !== source.url)) {
+    try {
+      await page.goto(program.url, { waitUntil: "domcontentloaded", timeout: 30_000 });
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      const text = await page.evaluate(() => document.body.innerText.replace(/[ \t]+/g, " "));
+      const age = text.match(/^\s*Ages?(?: (?:range|restrictions?|group))?\s*:?\s*\n?\s*([^\n]*\d[^\n]{0,40})$/im)?.[1]?.trim();
+      if (age) program.age = age;
+    } catch { /* The age stays unknown. */ }
+  }
+  return programs;
 }
 
 const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
@@ -334,24 +416,37 @@ try {
     await page.waitForSelector(".bm-category-calendar-link.enabled", { timeout: 30_000 });
     await page.waitForFunction(() => [...document.querySelectorAll(".bm-category-calendar-link.enabled")]
       .some((link) => !link.classList.contains("makeup-link") && link.textContent.trim()), { timeout: 30_000 });
-    const categories = await page.$$eval(".bm-category-calendar-link.enabled", (links) => [...new Set(links
-      .filter((link) => !link.classList.contains("makeup-link"))
-      .map((link) => link.textContent.trim()).filter(Boolean))]);
-    for (const category of categories) {
+    // Several categories can share a name, such as "Sports" for each age group, so they are opened by position.
+    const categories = await page.$$eval(".bm-category-calendar-link", (links) => links
+      .map((link, index) => ({ index, name: link.textContent.trim(), open: link.classList.contains("enabled") && !link.classList.contains("makeup-link") }))
+      .filter((link) => link.open && link.name));
+    for (const { index, name: category } of categories) {
       await page.goto(source.url, { waitUntil: "domcontentloaded", timeout: 60_000 });
-      await page.waitForSelector(".bm-category-calendar-link.enabled", { timeout: 30_000 });
-      await page.waitForFunction((name) => [...document.querySelectorAll(".bm-category-calendar-link.enabled")]
-        .some((link) => !link.classList.contains("makeup-link") && link.textContent.trim() === name), { timeout: 30_000 }, category);
+      await page.waitForFunction((position, name) => document.querySelectorAll(".bm-category-calendar-link")[position]?.textContent.trim() === name, { timeout: 30_000 }, index, category);
       await new Promise((resolve) => setTimeout(resolve, 500));
-      const clicked = await page.evaluate((name) => {
-        const link = [...document.querySelectorAll(".bm-category-calendar-link.enabled")]
-          .find((item) => !item.classList.contains("makeup-link") && item.textContent.trim() === name);
-        link?.click();
-        return Boolean(link);
-      }, category);
-      if (!clicked) continue;
-      try { await page.waitForSelector(".bm-group-item-row", { timeout: 6_000 }); }
-      catch { continue; }
+      await page.evaluate((position) => document.querySelectorAll(".bm-category-calendar-link")[position].click(), index);
+      try { await page.waitForSelector(".bm-group-item-row, .bm-group-expander, .bm-class-container", { timeout: 10_000 }); }
+      catch { console.log(`EMPTY ${source.municipality} ${index} ${category} ${page.url().split("?")[0]}`); continue; }
+      if (await page.$(".bm-class-container")) {
+        const found = await readDropIns(page, source, category);
+        programs.push(...found);
+        console.log(`CATEGORY ${source.municipality} ${index} ${category} drop-ins ${found.length}`);
+        continue;
+      }
+      // Some towns fold away the classes in each group until "Show" is pressed. A lone group opens by itself, and pressing then would close it.
+      await new Promise((resolve) => setTimeout(resolve, 3_500));
+      for (let press = 0; press < 80; press += 1) {
+        const pressed = await page.evaluate(() => {
+          const button = [...document.querySelectorAll("a, button, span, div")].find((item) => !item.children.length && item.textContent.trim() === "Show" && item.getClientRects().length && !item.dataset.pressed);
+          if (!button) return false;
+          button.dataset.pressed = "yes";
+          button.click();
+          return true;
+        });
+        if (!pressed) break;
+        await new Promise((resolve) => setTimeout(resolve, 1_200));
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2_000));
       for (let attempt = 0; attempt < 20; attempt += 1) {
         const loaded = await page.evaluate(() => {
           const link = document.querySelector("#load-more");
@@ -368,6 +463,7 @@ try {
         date: item.querySelector(".bm-group-item-desc .anchor span")?.textContent.trim() || "",
         sessions: item.querySelector(".class-sessions-number")?.textContent.trim() || "",
         occurrence: item.querySelector(".occurrence")?.textContent.trim() || "",
+        hours: [...item.querySelectorAll(".bm-group-item-desc span")].map((span) => span.textContent.trim().replace(/\s+/g, " ")).find((text) => /^\d{1,2}:\d\d [ap]m - \d{1,2}:\d\d [ap]m$/i.test(text)) || "",
         age: [...item.querySelectorAll(".bm-group-item-desc .anchor div > span")].map((span) => span.textContent.trim()).find((text) => /age|grade/i.test(text)) || "",
         location: item.querySelector(".bm-location-facility span")?.textContent.trim() || "",
         price: item.querySelector(".bm-course-price")?.textContent.trim() || "See current fee",
@@ -375,6 +471,7 @@ try {
         action: item.querySelector(".bm-details-button")?.textContent.trim() || "",
         url: new URL(item.querySelector(".bm-details-button")?.getAttribute("href") || location.href, location.href).toString(),
       })).filter((item) => item.title));
+      console.log(`CATEGORY ${source.municipality} ${index} ${category} classes ${rows.length}`);
       const checked = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Toronto" }).format(new Date());
       for (const row of rows) {
         const style = presentation(category, row.title);
@@ -384,7 +481,7 @@ try {
           title: row.title,
           org: source.organization,
           place: row.location || source.municipality,
-          time: [row.date, row.sessions, row.occurrence].filter(Boolean).join(" · ") || "See program details",
+          time: [row.date, row.sessions, row.occurrence, row.hours].filter(Boolean).join(" · ") || "See program details",
           age: row.age || "See program details",
           price: row.price,
           accent: style.accent,
@@ -515,11 +612,11 @@ try {
               body,
             });
             if (!response.ok) return {};
-            const document = new DOMParser().parseFromString(await response.text(), "text/html");
+            const document = new DOMParser().parseFromString((await response.text()).replace(/<br[^>]*>|<[/]p>/gi, "\n"), "text/html");
             const text = document.body.innerText.replace(/\r/g, "");
-            const age = text.match(/\bAges:\s*([\s\S]*?)(?=Information and Requirements|Registration Dates|$)/i)?.[1]?.trim() || "";
+            const age = text.match(/\bAges?:\s*([^\n]+)/i)?.[1]?.trim() || text.match(/\bages\s+(\d{1,2}\s*(?:\+|(?:-|–|to)\s*\d{1,2}))/i)?.[1] || "";
             return {
-              price: text.match(/\bFee:\s*(\$[0-9,.]+)/i)?.[1] || "",
+              price: text.match(/\bFees?:\s*(\$\d[\d,]*(?:\.\d{2})?)/i)?.[1] || "",
               age: age.length <= 60 ? age : "",
             };
           } catch { return {}; }

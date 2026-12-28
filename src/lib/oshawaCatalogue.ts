@@ -7,7 +7,7 @@ export type OshawaCourse = {
 
 const activities: [RegExp, string, string, string][] = [
   [/\bcamp\b|extended supervision/i, "Camps", "🏕️", "#e8f3d9"],
-  [/first aid|\bcpr\b|lifeguard|lifesaving|bronze|swim instructor/i, "Lifeguarding and First Aid", "🛟", "#dff5f1"],
+  [/first[ -]aid|\bcpr\b|lifeguard|lifesaving|bronze|swim instructor/i, "Lifeguarding and First Aid", "🛟", "#dff5f1"],
   [/aquafit/i, "Aquafit", "🏊", "#dff5f1"],
   [/swim|diving/i, "Swimming", "🏊", "#dff5f1"],
   [/hockey/i, "Hockey", "🏒", "#e6edff"],
@@ -27,11 +27,20 @@ const activities: [RegExp, string, string, string][] = [
   [/pilates/i, "Pilates", "🧘", "#fff2c9"],
   [/robot|\bcode\b|\bcoding\b|\btech\b/i, "Coding and Robotics", "🤖", "#e6edff"],
   [/\bstea?m\b/i, "STEM", "🔬", "#e6edff"],
+  [/young engineer|\bscience\b|makey|robotics|engineering/i, "STEM", "🔬", "#e6edff"],
+  [/video game|computer animation|3d character/i, "Coding and Robotics", "🤖", "#e6edff"],
+  [/home alone|babysit/i, "Home Alone and Babysitting", "🏠", "#fff2c9"],
+  [/karate|taekwondo|kickbox|capoeira|jiu|martial/i, "Martial Arts", "🥋", "#fff2c9"],
+  [/table tennis|ping pong/i, "Table Tennis", "🏓", "#e8f3d9"],
+  [/\btennis\b/i, "Tennis", "🎾", "#e8f3d9"],
+  [/shinny|stick and puck|puck & shoot/i, "Hockey", "🏒", "#e6edff"],
+  [/\bchess\b/i, "Chess", "♟️", "#eee9ff"],
+  [/ukulele|piano|\bdrum/i, "Music", "🎵", "#eee9ff"],
   [/guitar|music|singing/i, "Music", "🎵", "#eee9ff"],
-  [/\bart\b|\barts\b|artists|paint|draw|pottery|anime|claymation|comic|crafty|water ?colour/i, "Arts", "🎨", "#ffe9e3"],
+  [/\bart\b|\barts\b|artists|paint|draw|pottery|anime|claymation|comic|crafty|water ?colour|sewing|jewel|rug hook|card making|workshop making|pillow making|towel making|\bknit/i, "Arts", "🎨", "#ffe9e3"],
   [/actors|acting|theatre/i, "Theatre", "🎭", "#ffe9e3"],
-  [/chefs|cooking/i, "Cooking", "🍳", "#fff2c9"],
-  [/fitness|\bfit\b|bootcamp|cardio|bodymax|\bab attack|body burn|\bcycle\b|box and burn|mix it up|strength|zumba|stretch|balance and stability|x-fitt/i, "Fitness", "💪", "#fff2c9"],
+  [/chefs|cooking|in the kitchen/i, "Cooking", "🍳", "#fff2c9"],
+  [/fitness|\bfit\b|bootcamp|cardio|bodymax|\bab attack|body burn|\bcycle\b|box and burn|mix it up|strength|zumba|stretch|balance and stability|x-fitt|circuit|kettlebell|\bhiit\b|movement monkeys/i, "Fitness", "💪", "#fff2c9"],
 ];
 
 /** Names an activity from a program's own title. */
