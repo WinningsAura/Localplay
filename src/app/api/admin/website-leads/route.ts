@@ -5,13 +5,13 @@ import { readWebsiteLeads, updateWebsiteLead, type WebsiteLeadStatus } from "../
 const statuses = new Set<WebsiteLeadStatus>(["new", "contacted", "interested", "not_interested", "website_found"]);
 
 export async function GET(request: Request) {
-  const denied = requireAdmin(request); if (denied) return denied;
+  const denied = await requireAdmin(request); if (denied) return denied;
   const leads = await readWebsiteLeads();
   return NextResponse.json({ leads, generatedAt: new Date().toISOString() });
 }
 
 export async function PATCH(request: Request) {
-  const denied = requireAdmin(request) || requireSameOrigin(request); if (denied) return denied;
+  const denied = (await requireAdmin(request)) || requireSameOrigin(request); if (denied) return denied;
   try {
     const body = await request.json();
     const id = text(body.id, 200, true);

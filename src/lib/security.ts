@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { readAdminAuth } from "./adminAuth";
 import { consumeDurableRateLimit } from "./durableStore";
 
 type Bucket = { count: number; resetAt: number };
@@ -60,13 +61,37 @@ export function requireSameOrigin(request: Request) {
   return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
 }
 
-export function requireAdmin(request: Request) {
+export async function requireAdmin(request: Request) {
   const cookie = request.headers.get("cookie")?.split(";").map((item) => item.trim()).find((item) => item.startsWith("localplay_admin="))?.slice("localplay_admin=".length);
-  if (cookie && verifyAdminSession(cookie)) return null;
+  // Check the signature first so requests without a valid cookie never reach the database.
+  const sessionUsername = cookie ? verifyAdminSession(cookie) : null;
+  if (sessionUsername) {
+    try {
+      if (sessionUsername === await currentAdminUsername()) return null;
+    } catch (error) {
+      console.error("Admin session check failed.", error);
+      return NextResponse.json({ error: "Admin access is temporarily unavailable." }, { status: 503 });
+    }
+  }
   if (!process.env.LOCALPLAY_ADMIN_USERNAME || !process.env.LOCALPLAY_ADMIN_PASSWORD) {
     return NextResponse.json({ error: "Admin access is not configured." }, { status: 503 });
   }
   return unauthorized();
+}
+
+// The stored account is authoritative. The environment variable only seeds it, and
+// stands in when no stored account is readable, such as in read-only mode.
+async function currentAdminUsername() {
+  return (await readAdminAuth())?.username ?? process.env.LOCALPLAY_ADMIN_USERNAME;
+}
+
+/** Authorizes the data API. It stays disabled until a key of at least 32 characters is configured. */
+export function requireDataApiKey(request: Request) {
+  const expected = process.env.LOCALPLAY_DATA_API_KEY || "";
+  if (expected.length < 32) return NextResponse.json({ error: "The data API is not enabled." }, { status: 503 });
+  const supplied = request.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1] || "";
+  if (safeEqual(expected, supplied)) return null;
+  return rateLimit(`data-api:${clientKey(request)}`, 20, 15 * 60_000) || unauthorized();
 }
 
 export function createAdminSession(username: string) {
@@ -76,12 +101,12 @@ export function createAdminSession(username: string) {
   const signature = createHmac("sha256", secret).update(payload).digest("base64url");
   return `${payload}.${signature}`;
 }
-function verifyAdminSession(value: string) {
-  const secret = process.env.LOCALPLAY_AUTH_SECRET; if (!secret) return false;
-  const [payload, supplied] = value.split("."); if (!payload || !supplied) return false;
+function verifyAdminSession(value: string): string | null {
+  const secret = process.env.LOCALPLAY_AUTH_SECRET; if (!secret) return null;
+  const [payload, supplied] = value.split("."); if (!payload || !supplied) return null;
   const expected = createHmac("sha256", secret).update(payload).digest("base64url");
-  if (!safeEqual(expected, supplied)) return false;
-  try { const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")); return data.expiresAt > Date.now() && data.username === process.env.LOCALPLAY_ADMIN_USERNAME; } catch { return false; }
+  if (!safeEqual(expected, supplied)) return null;
+  try { const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")); return data.expiresAt > Date.now() && typeof data.username === "string" ? data.username : null; } catch { return null; }
 }
 
 function unauthorized() {

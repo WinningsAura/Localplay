@@ -21,7 +21,7 @@ function communityMatches(municipality: string, community: string, value: string
 const percentage = (count: number, total: number) => total ? Number((count * 100 / total).toFixed(1)) : 0;
 
 export async function GET(request: Request) {
-  const denied = requireAdmin(request); if (denied) return denied;
+  const denied = await requireAdmin(request); if (denied) return denied;
   const [discovered, bwg, simcoe, listings, hierarchyCsv, elementsCsv] = await Promise.all([readDiscoveredPrograms(), json<QualityProgram>("bwg-active-programs.json"), json<QualityProgram>("simcoe-programs.json"), readListings() as Promise<Listing[]>, text("ontario-location-hierarchy.csv"), text("sgc-2021-elements.csv")]);
   const programs = [...discovered.filter((program) => String(program.municipality).toLowerCase() !== "newmarket"), ...bwg, ...simcoe];
   const groups = new Map<string, { province: string; region: string; municipality: string; programs: QualityProgram[]; listings: Listing[] }>();

@@ -38,7 +38,7 @@ const listingTarget = (listing: Listing) => {
   return `/?program=${encodeURIComponent(id)}#listing-${id}`;
 };
 async function actor(request: Request) {
-  if (!requireAdmin(request)) return { type: "admin" as const, email: "" };
+  if (!(await requireAdmin(request))) return { type: "admin" as const, email: "" };
   const email = readSession((await cookies()).get("lp_organizer")?.value);
   return email ? { type: "organizer" as const, email } : null;
 }

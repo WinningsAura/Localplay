@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: localplay_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway values for the temporary database above. Never use real credentials here.
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/localplay_test
+      LOCALPLAY_AUTH_SECRET: ci-only-secret-with-more-than-32-characters
+      LOCALPLAY_ADMIN_USERNAME: ci-admin
+      LOCALPLAY_ADMIN_PASSWORD: Ci-Only-Password-1
+      LOCALPLAY_DATA_API_KEY: ci-only-data-key-with-more-than-32-characters
+      LOCALPLAY_ANALYTICS_WRITES_ENABLED: "1"
+      LOCALPLAY_TEST_URL: http://127.0.0.1:3020
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm run build
+      - run: npx tsc --noEmit
+      - run: npm test
+      - name: Create and seed the temporary database
+        run: node scripts/migrate-durable-store.mjs
+      - name: Start the app
+        run: |
+          npm start -- -p 3020 > server.log 2>&1 &
+          curl --silent --fail --output /dev/null --retry 30 --retry-delay 1 --retry-connrefused "$LOCALPLAY_TEST_URL"
+      - run: npm run test:responsive
+      - run: npm run test:product-states
+      - run: npm run test:durability
+      - run: npm run test:data-api
+      - name: Show server log
+        if: failure()
+        run: cat server.log || true

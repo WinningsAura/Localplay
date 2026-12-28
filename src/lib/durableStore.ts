@@ -47,6 +47,11 @@ function cacheDocument<T>(key: string, value: T) {
   if (cacheableDocuments.has(key)) documentCache().set(key, { expiresAt: Date.now() + documentCacheMs, value });
 }
 
+/** Makes the next read of this document come from the database. */
+export function forgetCachedDocument(key: string) {
+  documentCache().delete(key);
+}
+
 function pool() {
   if (!connectionString) throw new Error("Durable storage is not configured.");
   // Keep each serverless isolate small. Prisma Postgres and other managed
