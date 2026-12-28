@@ -23,7 +23,18 @@ Existing records are never overwritten. Runtime files that a clean checkout does
 
 ## Data API
 
-`/api/admin/data` lets an authorized tool view and change the `programs`, `listings`, and `advertisements` records in PostgreSQL. It cannot reach accounts, login codes, organizer submissions, subscribers, or analytics. It is off until `LOCALPLAY_DATA_API_KEY` is set to a random value of at least 32 characters; send that value as `Authorization: Bearer <key>`. To revoke access, remove or replace the key and redeploy.
+`/api/admin/data` lets an authorized tool view and change records in PostgreSQL, including personal data such as subscriber emails and organizer contact details. It is off until `LOCALPLAY_DATA_API_KEY` is set to a random value of at least 32 characters; send that value as `Authorization: Bearer <key>`. To revoke access, remove or replace the key and redeploy.
+
+| Collection | Can change | Undo |
+|---|---|---|
+| `programs`, `listings`, `advertisements` | Add, update, delete | Yes |
+| `leads` | Update status and notes, delete | Yes |
+| `clicks`, `errors`, `demand` | Delete | Yes |
+| `submissions` | Update details, delete unless approved | No |
+| `subscribers`, `login-codes`, `searches` | Delete | No |
+| `admin-account` | Update `username` | No |
+
+Password hashes, login-code hashes, and session tokens are never returned. Collections without undo keep no copy, so deleting personal data removes it. To approve or reject a submission, send `PATCH /api/organizer-submissions` with the same key.
 
 - `GET ?view=status` returns record counts and discovery provider usage.
 - `GET ?collection=programs` lists records. Narrow it with `id`, `municipality`, or `search`, and page with `page` and `pageSize`.

@@ -37,12 +37,21 @@ const boolean: Field = (value) => {
   return value;
 };
 
-type Collection = {
+type Action = ChangeRequest["action"];
+export type Collection = {
   key: string;
   idField: string;
+  actions: Action[];
   fields: Record<string, Field>;
-  required: string[];
-  create: (record: DataRecord) => DataRecord;
+  required?: string[];
+  create?: (record: DataRecord) => DataRecord;
+  /** Fields that are never returned, searched, or settable. */
+  secret?: string[];
+  /** Keeps no undo copy, so that deleting personal data really removes it. */
+  permanent?: boolean;
+  /** For documents that are not a plain array of records. */
+  toItems?: (document: unknown) => DataRecord[];
+  fromItems?: (items: DataRecord[], document: unknown) => unknown;
   afterUpdate?: (record: DataRecord, changed: string[]) => DataRecord;
   identity?: (record: DataRecord) => string;
   blockDelete?: (record: DataRecord) => string | undefined;
@@ -53,10 +62,20 @@ const today = () => new Intl.DateTimeFormat("en-US", { month: "short", day: "num
 const normalized = (value: unknown) => String(value ?? "").trim().replace(/\/$/, "").toLowerCase();
 const coordinates = { latitude: number(-90, 90), longitude: number(-180, 180) };
 
+const object = (value: unknown) => (value && typeof value === "object" && !Array.isArray(value) ? value : {}) as Record<string, DataRecord>;
+/** Maps a document of the form { [id]: record } to records and back. */
+const keyed = (idField: string): Pick<Collection, "toItems" | "fromItems"> => ({
+  toItems: (document) => Object.entries(object(document)).map(([id, record]) => ({ ...record, [idField]: id })),
+  fromItems: (items) => Object.fromEntries(items.map(({ [idField]: id, ...record }) => [id, record])),
+});
+const demand = keyed("id");
+const leadStatuses = ["new", "contacted", "interested", "not_interested", "website_found"];
+
 export const collections: Record<string, Collection> = {
   programs: {
     key: "discovered-programs",
     idField: "discoveryId",
+    actions: ["add", "update", "delete"],
     fields: {
       title: string(200, true), org: string(200, true), place: string(500, true), url: requiredUrl,
       activity: string(100, true), province: string(100, true), municipality: string(150, true),
@@ -76,6 +95,7 @@ export const collections: Record<string, Collection> = {
   listings: {
     key: "listings",
     idField: "id",
+    actions: ["add", "update", "delete"],
     fields: {
       name: string(150, true), activity: string(100, true), address: string(500, true), province: string(100, true), municipality: string(150, true),
       website: checked((value) => webUrl(value)), postalCode: checked((value) => postalCode(value)), phone: checked((value) => phone(value)),
@@ -93,6 +113,7 @@ export const collections: Record<string, Collection> = {
   advertisements: {
     key: "advertisements",
     idField: "id",
+    actions: ["add", "update", "delete"],
     fields: {
       headline: string(120, true), body: string(240, true), targetUrl: requiredUrl, alt: string(180, true), community: string(150, true), province: string(100, true),
       imageUrl: checked((value) => webUrl(value)), active: boolean, startsAt: date, endsAt: date,
@@ -100,7 +121,68 @@ export const collections: Record<string, Collection> = {
     required: ["headline", "body", "targetUrl", "community", "province"],
     create: (record) => ({ alt: record.headline, imageUrl: "", active: false, startsAt: "", endsAt: "", ...record, id: randomUUID(), ownerType: "admin", kind: "generic", slot: "search-results", createdAt: new Date().toISOString() }),
   },
+  submissions: {
+    key: "organizer-submissions",
+    idField: "id",
+    actions: ["update", "delete"],
+    permanent: true,
+    // Status is not settable here because approving and rejecting also publishes and unpublishes the
+    // listing. Use PATCH /api/organizer-submissions for that.
+    fields: {
+      organization: string(150, true), contactName: string(150, true), email: checked((value) => email(value)), phone: checked((value) => phone(value, true)),
+      website: checked((value) => webUrl(value)), activities: string(100, true), location: string(500, true), province: string(100, true),
+      municipality: string(150, true), postalCode: checked((value) => postalCode(value, true)), notes: string(2000),
+      programTitle: string(200), schedule: string(250), age: string(150), price: string(100), availability: string(40),
+    },
+    blockDelete: (record) => record.status === "approved" ? "is approved. Reject it first so its listing is unpublished." : undefined,
+  },
+  leads: {
+    key: "website-opportunity-leads",
+    idField: "id",
+    actions: ["update", "delete"],
+    fields: {
+      status: (value) => { if (!leadStatuses.includes(String(value))) throw new Error(`must be one of: ${leadStatuses.join(", ")}.`); return value; },
+      notes: string(2000),
+    },
+  },
+  // Subscribers must consent and verify their own address, so they can only be viewed or removed.
+  subscribers: { key: "watchlist-subscribers", idField: "id", actions: ["delete"], fields: {}, permanent: true, secret: ["sessionHash", "verificationHash"] },
+  "login-codes": { key: "organizer-login-codes", idField: "email", actions: ["delete"], fields: {}, permanent: true, secret: ["hash"], ...keyed("email") },
+  "admin-account": {
+    key: "admin-auth",
+    idField: "id",
+    actions: ["update"],
+    fields: { username: string(150, true) },
+    permanent: true,
+    secret: ["salt", "passwordHash", "resetHash"],
+    toItems: (document) => document ? [{ ...object(document), id: "admin" }] : [],
+    fromItems: ([account]) => Object.fromEntries(Object.entries(account).filter(([field]) => field !== "id")),
+    afterUpdate: (record) => ({ ...record, updatedAt: new Date().toISOString() }),
+  },
+  searches: { key: "search-analytics", idField: "id", actions: ["delete"], fields: {}, permanent: true },
+  clicks: { key: "outbound-clicks", idField: "key", actions: ["delete"], fields: {} },
+  errors: { key: "client-errors", idField: "key", actions: ["delete"], fields: {} },
+  demand: {
+    key: "program-interest", idField: "id", actions: ["delete"], fields: {},
+    toItems: (document) => demand.toItems!(object(document).demand),
+    fromItems: (items, document) => ({ ...object(document), demand: demand.fromItems!(items, null) }),
+  },
 };
+
+export function recordsOf(collection: Collection, document: unknown): DataRecord[] {
+  if (collection.toItems) return collection.toItems(document);
+  return Array.isArray(document) ? document : [];
+}
+
+export function documentOf(collection: Collection, items: DataRecord[], document: unknown): unknown {
+  return collection.fromItems ? collection.fromItems(items, document) : items;
+}
+
+export function withoutSecrets(collection: Collection, record: DataRecord): DataRecord;
+export function withoutSecrets(collection: Collection, record: DataRecord | null): DataRecord | null;
+export function withoutSecrets(collection: Collection, record: DataRecord | null) {
+  return record && Object.fromEntries(Object.entries(record).filter(([field]) => !collection.secret?.includes(field)));
+}
 
 function validated(collection: Collection, record: DataRecord, label: string) {
   const result: DataRecord = {};
@@ -120,7 +202,7 @@ function validDates(record: DataRecord, label: string) {
 /** Works out a change without saving it. Any invalid record rejects the whole request. */
 export function planChange(collection: Collection, items: DataRecord[], request: ChangeRequest): ChangePlan {
   const { idField } = collection;
-  if (!["add", "update", "delete"].includes(request.action)) throw new Error("Action must be add, update, or delete.");
+  if (!collection.actions.includes(request.action)) throw new Error(`Action must be one of: ${collection.actions.join(", ")}.`);
   if (!Array.isArray(request.records) || !request.records.length) throw new Error("Provide at least one record.");
   if (request.records.length > maximumRecordsPerChange) throw new Error(`Change at most ${maximumRecordsPerChange} records at a time.`);
   const next = [...items];
@@ -132,9 +214,9 @@ export function planChange(collection: Collection, items: DataRecord[], request:
     if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error(`${label} is not a record.`);
     if (request.action === "add") {
       const values = validated(collection, record, label);
-      const missing = collection.required.filter((field) => !values[field]);
+      const missing = (collection.required ?? []).filter((field) => !values[field]);
       if (missing.length) throw new Error(`${label} is missing: ${missing.join(", ")}.`);
-      const created = collection.create(values);
+      const created = collection.create!(values);
       validDates(created, label);
       const identity = collection.identity?.(created);
       if (identity !== undefined && identities.has(identity)) throw new Error(`${label} already exists.`);

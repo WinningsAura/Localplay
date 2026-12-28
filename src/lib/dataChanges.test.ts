@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { collections, planChange, planUndo, type DataRecord } from "./dataChanges";
+import { collections, documentOf, planChange, planUndo, recordsOf, withoutSecrets, type DataRecord } from "./dataChanges";
 import { requireDataApiKey } from "./security";
 
 const program = { title: "Junior Judo", org: "Town Judo", place: "1 Main St", url: "https://example.ca/judo", activity: "Judo", province: "Ontario", municipality: "Barrie" };
@@ -49,6 +49,37 @@ test("undo restores deletes, updates, and adds, and refuses if a record changed 
   const updated = planChange(collections.programs, items, { action: "update", records: [{ discoveryId: items[0].discoveryId, price: "$50" }] });
   assert.deepEqual(planUndo(collections.programs, updated.items, updated.changes).items, items);
   assert.throws(() => planUndo(collections.programs, [{ ...updated.items[0], price: "$60" }], updated.changes), /changed since/);
+});
+
+test("accounts, codes, and subscribers hide secrets and allow only their listed actions", () => {
+  const { "admin-account": admin, "login-codes": codes, subscribers } = collections;
+  const account = { username: "old", salt: "s", passwordHash: "p", resetHash: "r", updatedAt: "" };
+  const plan = planChange(admin, recordsOf(admin, account), { action: "update", records: [{ id: "admin", username: "new" }] });
+  assert.deepEqual({ ...documentOf(admin, plan.items, account) as object, updatedAt: "" }, { ...account, username: "new" });
+  assert.deepEqual(Object.keys(withoutSecrets(admin, plan.items[0])).sort(), ["id", "updatedAt", "username"]);
+  assert.throws(() => planChange(admin, recordsOf(admin, account), { action: "update", records: [{ id: "admin", passwordHash: "x" }] }), /cannot be set/);
+  assert.throws(() => planChange(admin, recordsOf(admin, account), { action: "delete", records: [{ id: "admin" }] }), /Action must be/);
+
+  const stored = { "a@example.ca": { hash: "h", expires: 1, attempts: 0 }, "b@example.ca": { hash: "h", expires: 2, attempts: 0 } };
+  assert.deepEqual(withoutSecrets(codes, recordsOf(codes, stored)[0]), { email: "a@example.ca", expires: 1, attempts: 0 });
+  const removed = planChange(codes, recordsOf(codes, stored), { action: "delete", records: [{ email: "a@example.ca" }] });
+  assert.deepEqual(documentOf(codes, removed.items, stored), { "b@example.ca": stored["b@example.ca"] });
+
+  assert.throws(() => planChange(subscribers, [], { action: "add", records: [{ email: "a@example.ca" }] }), /Action must be/);
+  assert.deepEqual(withoutSecrets(subscribers, { id: "1", sessionHash: "x", verificationHash: "y" }), { id: "1" });
+});
+
+test("deleting demand keeps the rest of the document", () => {
+  const { demand } = collections;
+  const stored = { searches: { x: 1 }, demand: { one: { detailClicks: 1 }, two: { detailClicks: 2 } } };
+  const plan = planChange(demand, recordsOf(demand, stored), { action: "delete", records: [{ id: "one" }] });
+  assert.deepEqual(documentOf(demand, plan.items, stored), { searches: { x: 1 }, demand: { two: { detailClicks: 2 } } });
+});
+
+test("approved submissions must be rejected before deletion", () => {
+  const remove = (status: string) => planChange(collections.submissions, [{ id: "one", status }], { action: "delete", records: [{ id: "one" }] });
+  assert.throws(() => remove("approved"), /Reject it first/);
+  assert.equal(remove("rejected").items.length, 0);
 });
 
 test("the data API is off without a key and rejects wrong keys", () => {
