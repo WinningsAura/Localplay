@@ -94,6 +94,11 @@ export function requireDataApiKey(request: Request) {
   return rateLimit(`data-api:${clientKey(request)}`, 20, 15 * 60_000) || unauthorized();
 }
 
+/** Accepts an administrator session or, when one is sent, the data API key. */
+export async function requireAdminOrDataApiKey(request: Request) {
+  return request.headers.has("authorization") ? requireDataApiKey(request) : requireAdmin(request);
+}
+
 export function createAdminSession(username: string) {
   const secret = process.env.LOCALPLAY_AUTH_SECRET;
   if (!secret || secret.length < 32) throw new Error("Admin sessions are not configured.");

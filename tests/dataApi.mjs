@@ -17,7 +17,7 @@ const count = async () => (await call("?view=status")).data.counts.programs;
 const find = async (id) => (await call(`?collection=programs&id=${id}`)).data.records[0];
 
 assert.equal((await call("?view=status", undefined, "Bearer wrong")).status, 401);
-assert.equal((await call("?collection=admin-auth")).status, 400);
+assert.equal((await call("?collection=unknown")).status, 400);
 const initial = await count();
 assert.ok(initial > 0, "The database must be migrated first.");
 
@@ -47,4 +47,29 @@ await call("", { action: "undo", changeId: removed.data.changeId, apply: true })
 assert.equal((await find(id)).title, record.title);
 await call("", { collection: "programs", action: "delete", records: [{ discoveryId: id }], apply: true });
 assert.equal(await count(), initial);
+
+const submissionsUrl = `${base}/api/organizer-submissions`;
+const json = { "content-type": "application/json" };
+const contact = `data-api-${Date.now()}@example.com`;
+const submitted = await fetch(submissionsUrl, { method: "POST", headers: json, body: JSON.stringify({ organization: "Data API test", contactName: "Tester", email: contact, phone: "4165550101", activity: "Judo", location: "1 Main St", province: "Ontario", municipality: "Barrie", postalCode: "M5V 3A8", programTitle: "Judo", schedule: "Monday", age: "Youth", price: "Free" }) });
+assert.equal(submitted.status, 200);
+const submission = (await call(`?collection=submissions&search=${encodeURIComponent(contact)}`)).data.records[0];
+const change = (extra) => ({ collection: "submissions", action: "update", records: [{ id: submission.id, ...extra }], apply: true });
+assert.equal((await call("", change({ status: "approved" }))).status, 400);
+const edited = await call("", change({ notes: "Checked" }));
+assert.equal(edited.data.changes[0].after.notes, "Checked");
+assert.equal(edited.data.changeId, null, "Personal data must not be copied to the change log.");
+const review = (authorization, body) => fetch(submissionsUrl, { method: "PATCH", headers: { ...json, authorization }, body: JSON.stringify({ id: submission.id, ...body }) });
+assert.equal((await review("Bearer wrong", { action: "approve-and-publish" })).status, 401);
+assert.equal((await review(`Bearer ${key}`, { action: "approve-and-publish" })).status, 200);
+const removeSubmission = { collection: "submissions", action: "delete", records: [{ id: submission.id }], apply: true };
+assert.equal((await call("", removeSubmission)).status, 400);
+assert.equal((await review(`Bearer ${key}`, { status: "rejected" })).status, 200);
+assert.equal((await call("", removeSubmission)).status, 200);
+
+for (const name of ["admin-account", "login-codes", "subscribers"]) {
+  const response = await call(`?collection=${name}`);
+  assert.equal(response.status, 200);
+  assert.doesNotMatch(JSON.stringify(response.data), /hash|"salt"/i, `${name} must not reveal secrets.`);
+}
 console.log("Data API checks passed.");

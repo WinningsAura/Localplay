@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { markDataChangeUndone, readDataChanges, recordDataChange } from "../../../../lib/dataChangeLog";
-import { collections, planChange, planUndo, type ChangePlan, type ChangeRequest, type DataRecord } from "../../../../lib/dataChanges";
+import { collections, documentOf, planChange, planUndo, recordsOf, withoutSecrets, type ChangePlan, type Collection, type ChangeRequest, type DataRecord } from "../../../../lib/dataChanges";
 import { durableStoreWritable, forgetCachedDocument, readDocument, updateDocument } from "../../../../lib/durableStore";
 import { requireDataApiKey } from "../../../../lib/security";
 
@@ -10,12 +10,12 @@ const noStore = { headers: { "Cache-Control": "private, no-store" } };
 const failure = (error: string, status: number) => NextResponse.json({ error }, { status, ...noStore });
 const collectionNamed = (name: unknown) => typeof name === "string" && Object.hasOwn(collections, name) ? collections[name] : undefined;
 const unknownCollection = () => failure(`Collection must be one of: ${Object.keys(collections).join(", ")}.`, 400);
-const empty = async (): Promise<DataRecord[]> => [];
+const missing = async (): Promise<unknown> => null;
 
-async function currentItems(key: string) {
+async function currentItems(collection: Collection) {
   // Other server instances may have written since this one cached the document.
-  forgetCachedDocument(key);
-  return readDocument<DataRecord[]>(key, empty);
+  forgetCachedDocument(collection.key);
+  return recordsOf(collection, await readDocument(collection.key, missing));
 }
 
 function guard(request: Request) {
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
   const query = new URL(request.url).searchParams;
   try {
     if (query.get("view") === "status") {
-      const counts = await Promise.all(Object.entries(collections).map(async ([name, { key }]) => [name, (await currentItems(key)).length]));
+      const counts = await Promise.all(Object.entries(collections).map(async ([name, collection]) => [name, (await currentItems(collection)).length]));
       const providerUsage = await readDocument<unknown>("discovery-provider-usage", async () => null);
       return NextResponse.json({ counts: Object.fromEntries(counts), providerUsage }, noStore);
     }
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
     const id = query.get("id");
     const municipality = query.get("municipality")?.trim().toLowerCase();
     const search = query.get("search")?.trim().toLowerCase();
-    const matches = (await currentItems(collection.key)).filter((item) =>
+    const matches = (await currentItems(collection)).map((item) => withoutSecrets(collection, item)).filter((item) =>
       (!id || item[collection.idField] === id)
       && (!municipality || String(item.municipality ?? "").toLowerCase() === municipality)
       && (!search || Object.values(item).some((value) => typeof value === "string" && value.toLowerCase().includes(search))));
@@ -74,20 +74,21 @@ export async function POST(request: Request) {
       catch (error) { invalid = error instanceof Error ? error.message : "The change is invalid."; throw error; }
     };
     try {
-      if (apply) await updateDocument(collection.key, empty, (items) => compute(items).items);
-      else compute(await currentItems(collection.key));
+      if (apply) await updateDocument(collection.key, missing, (document) => documentOf(collection, compute(recordsOf(collection, document)).items, document));
+      else compute(await currentItems(collection));
     } catch (error) {
       if (invalid) return failure(invalid, undo ? 409 : 400);
       throw error;
     }
-    const changes = plan!.changes;
-    if (!apply) return NextResponse.json({ applied: false, collection: name, action: body.action, changes }, noStore);
+    const planned = plan!.changes;
+    const changes = planned.map(({ id, before, after }) => ({ id, before: withoutSecrets(collection, before), after: withoutSecrets(collection, after) }));
+    if (!apply) return NextResponse.json({ applied: false, undoable: !collection.permanent, collection: name, action: body.action, changes }, noStore);
 
     // The data is already saved here, so a logging failure is reported rather than thrown.
     // The response always carries the previous records.
     let changeId: string | null = null;
     try {
-      if (changes.length) changeId = await recordDataChange({ collection: name, action: body.action, changes });
+      if (planned.length && !collection.permanent) changeId = await recordDataChange({ collection: name, action: body.action, changes: planned });
       if (undo) await markDataChangeUndone(undo.id);
     } catch (error) { console.error("The data change was saved but could not be logged.", error); }
     return NextResponse.json({ applied: true, collection: name, action: body.action, changeId, changes }, noStore);
