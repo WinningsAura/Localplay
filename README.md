@@ -21,6 +21,17 @@ npm run migrate:durable-store
 
 Existing records are never overwritten. Runtime files that a clean checkout does not have, such as `data/watchlist-subscribers.json`, are seeded as empty.
 
+## Data API
+
+`/api/admin/data` lets an authorized tool view and change the `programs`, `listings`, and `advertisements` records in PostgreSQL. It cannot reach accounts, login codes, organizer submissions, subscribers, or analytics. It is off until `LOCALPLAY_DATA_API_KEY` is set to a random value of at least 32 characters; send that value as `Authorization: Bearer <key>`. To revoke access, remove or replace the key and redeploy.
+
+- `GET ?view=status` returns record counts and discovery provider usage.
+- `GET ?collection=programs` lists records. Narrow it with `id`, `municipality`, or `search`, and page with `page` and `pageSize`.
+- `POST { "collection": "programs", "action": "add" | "update" | "delete", "records": [...] }` previews a change to at most 100 records. Add `"apply": true` to save it. One invalid record rejects the whole request.
+- `GET ?view=changes` lists the last 50 saved changes, and `POST { "action": "undo", "changeId": "...", "apply": true }` reverses one, unless its records were edited since.
+
+Public search uses the bundled catalogs, so changes appear there only after a catalog synchronization and deployment. The admin and organizer pages show them directly.
+
 ## Tests
 
 | Command | Needs |
@@ -29,11 +40,12 @@ Existing records are never overwritten. Runtime files that a clean checkout does
 | `npm test` | Chromium, from `npx playwright install chromium` |
 | `npm run test:responsive` | Chromium and a running app |
 | `npm run test:product-states` | Chromium and a running app |
+| `npm run test:data-api` | A running app and a disposable PostgreSQL database |
 | `npm run test:durability` | A running app and a disposable PostgreSQL database |
 
-The last three use the app at `http://127.0.0.1:3020`; set `LOCALPLAY_TEST_URL` to change that. Start it with `npm run build` and then `npm start -- -p 3020`.
+The last four use the app at `http://127.0.0.1:3020`; set `LOCALPLAY_TEST_URL` to change that. Start it with `npm run build` and then `npm start -- -p 3020`.
 
-**Never run `test:durability` against production or a database shared with it.** It writes test records, then puts back whole documents as they were when it started, so changes made by anyone else during the run are lost. It needs a migrated database, and the test and the app must share the same database URL, `LOCALPLAY_ADMIN_USERNAME`, and `LOCALPLAY_ADMIN_PASSWORD`. The app also needs `LOCALPLAY_AUTH_SECRET` and `LOCALPLAY_ANALYTICS_WRITES_ENABLED=1`.
+**Never run `test:data-api` or `test:durability` against production or a database shared with it.** The durability test writes test records, then puts back whole documents as they were when it started, so changes made by anyone else during the run are lost. Both need a migrated database. For the durability test, the test and the app must share the same database URL, `LOCALPLAY_ADMIN_USERNAME`, and `LOCALPLAY_ADMIN_PASSWORD`. The app also needs `LOCALPLAY_AUTH_SECRET` and `LOCALPLAY_ANALYTICS_WRITES_ENABLED=1`. For the data API test, the test and the app must share `LOCALPLAY_DATA_API_KEY`.
 
 GitHub Actions runs all of these against a temporary database for every pull request and push to `main`.
 

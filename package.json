@@ -20,6 +20,7 @@
     "enrich:providers": "node --env-file=.env.local scripts/enrich-providers.mjs",
     "lint": "eslint",
     "test:product-states": "node tests/productStateCoverage.mjs",
+    "test:data-api": "node tests/dataApi.mjs",
     "test:durability": "node tests/prismaDurability.mjs"
   },
   "dependencies": {

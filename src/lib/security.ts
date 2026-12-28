@@ -85,6 +85,15 @@ async function currentAdminUsername() {
   return (await readAdminAuth())?.username ?? process.env.LOCALPLAY_ADMIN_USERNAME;
 }
 
+/** Authorizes the data API. It stays disabled until a key of at least 32 characters is configured. */
+export function requireDataApiKey(request: Request) {
+  const expected = process.env.LOCALPLAY_DATA_API_KEY || "";
+  if (expected.length < 32) return NextResponse.json({ error: "The data API is not enabled." }, { status: 503 });
+  const supplied = request.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1] || "";
+  if (safeEqual(expected, supplied)) return null;
+  return rateLimit(`data-api:${clientKey(request)}`, 20, 15 * 60_000) || unauthorized();
+}
+
 export function createAdminSession(username: string) {
   const secret = process.env.LOCALPLAY_AUTH_SECRET;
   if (!secret || secret.length < 32) throw new Error("Admin sessions are not configured.");
