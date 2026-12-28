@@ -19,7 +19,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        site: [townofbwg, activeinnisfil, barrie, cityoforillia]
+        include:
+          - { site: townofbwg, shard: 1/1 }
+          - { site: activeinnisfil, shard: 1/1 }
+          - { site: cityoforillia, shard: 1/2 }
+          - { site: cityoforillia, shard: 2/2 }
+          - { site: barrie, shard: 1/6 }
+          - { site: barrie, shard: 2/6 }
+          - { site: barrie, shard: 3/6 }
+          - { site: barrie, shard: 4/6 }
+          - { site: barrie, shard: 5/6 }
+          - { site: barrie, shard: 6/6 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,6 +41,7 @@ jobs:
       - run: npx tsx scripts/read-activenet-centres.ts
         env:
           LOCALPLAY_ACTIVENET_SITE: ${{ matrix.site }}
+          LOCALPLAY_ACTIVENET_SHARD: ${{ matrix.shard }}
 
   other-towns:
     runs-on: ubuntu-latest
