@@ -33,7 +33,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx tsx scripts/probe.ts
-      - run: npx tsx scripts/read-activenet-centres.ts
-        env:
-          LOCALPLAY_ACTIVENET_SITE: ottawa
-          LOCALPLAY_ACTIVENET_CENTRES: Richmond Memorial Community Centre|Richmond Lions Community Park|Richmond Public School
+# probe
