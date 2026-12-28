@@ -1,6 +1,6 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { groupActivities, type ActiveNetActivity } from "../src/lib/activeNet";
+import { groupActivities, isNotAnActivity, type ActiveNetActivity } from "../src/lib/activeNet";
 import { ageFromTitle, publishedDropInFee } from "../src/lib/dropInFees";
 import { activityFromTitle } from "../src/lib/oshawaCatalogue";
 
@@ -21,8 +21,6 @@ const activeNetTowns: Record<string, { org: string; municipality: string; latitu
   barrie: { org: "City of Barrie", municipality: "Barrie", latitude: 44.3894, longitude: -79.6903 },
   cityoforillia: { org: "City of Orillia", municipality: "Orillia", latitude: 44.6082, longitude: -79.4197 },
 };
-// Cancelled classes, and bookings that nobody joins as an activity.
-const notAnActivity = /\bca[nm]cell?ed\b|\bbirthday part(?:y|ies)\b|\bvolunteer program\b|\breservation request\b|1:1 support|^assistant instructors$|\bbooths?\b|\bvendors?\b|\bstaff\b|\bmeal kits?\b|\bgift cards?\b|\blocker\b|\brentals?\b|\bpermits?\b|\bvolunteer application\b|\bsneak peek\b|\binclusion intake\b|\bintake request\b|\bholiday special\b/i;
 
 function tidyAge(value: string) {
   const text = value.replace(/^Ages?:?\s*/i, "").replace(/,\s*(?:Co-?ed|Mixed)\.?$/i, "").trim();
@@ -108,7 +106,7 @@ async function main() {
   // A drop-in timetable covers the coming weeks, so one that stops within days holds only one-off sessions.
   const soon = Date.now() + 4 * 86_400_000;
   const endsSoon = (program: Program) => { const last = program.time.match(/Timetable seen for (?:.+ to )?(.+)$/)?.[1]; return Boolean(last) && Date.parse(last!) < soon; };
-  const usable = read.filter((program) => { const keep = !notAnActivity.test(program.title) && !endsSoon(program); if (!keep) skipped.push(program.title); return keep; });
+  const usable = read.filter((program) => { const keep = !isNotAnActivity(program.title) && !endsSoon(program); if (!keep) skipped.push(program.title); return keep; });
   // Some booking lists leave out a fee or age that the town states elsewhere.
   const complete = usable.map((program) => {
     const age = /^(?:All ages|See )/.test(program.age) ? ageFromTitle(program.title) || program.age : program.age;

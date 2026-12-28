@@ -22,8 +22,8 @@ const percentage = (count: number, total: number) => total ? Number((count * 100
 
 export async function GET(request: Request) {
   const denied = await requireAdmin(request); if (denied) return denied;
-  const [discovered, bwg, simcoe, listings, hierarchyCsv, elementsCsv] = await Promise.all([readDiscoveredPrograms(), json<QualityProgram>("bwg-active-programs.json"), json<QualityProgram>("simcoe-programs.json"), readListings() as Promise<Listing[]>, text("ontario-location-hierarchy.csv"), text("sgc-2021-elements.csv")]);
-  const programs = [...discovered.filter((program) => String(program.municipality).toLowerCase() !== "newmarket"), ...bwg, ...simcoe];
+  const [discovered, bwg, simcoe, city, listings, hierarchyCsv, elementsCsv] = await Promise.all([readDiscoveredPrograms(), json<QualityProgram>("bwg-active-programs.json"), json<QualityProgram>("simcoe-programs.json"), json<QualityProgram>("city-programs.json"), readListings() as Promise<Listing[]>, text("ontario-location-hierarchy.csv"), text("sgc-2021-elements.csv")]);
+  const programs = [...discovered.filter((program) => String(program.municipality).toLowerCase() !== "newmarket"), ...bwg, ...simcoe, ...city];
   const groups = new Map<string, { province: string; region: string; municipality: string; programs: QualityProgram[]; listings: Listing[] }>();
   const group = (municipality = "", province = "", region = "") => { const place = canadianLocation(municipality, province, region); const key = `${place.province}|${place.region}|${place.municipality}`; if (!groups.has(key)) groups.set(key, { ...place, programs: [], listings: [] }); return groups.get(key)!; };
   for (const program of programs) group(program.municipality, program.province, program.region).programs.push(program);

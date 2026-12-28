@@ -16,3 +16,13 @@ test("a village search covers its whole town and nothing else", () => {
   assert.equal(isInPlace({ municipality: "Bradford West Gwillimbury", province: "Ontario" }, "Bradford"), true);
   assert.equal(townForVillage("Barrie"), undefined);
 });
+
+test("a Richmond search leaves out Richmond Hill, and a part of Ottawa finds its own programs", () => {
+  const pool = { place: "Bayview Hill Pool", municipality: "Richmond Hill", province: "Ontario" };
+  assert.equal(isInPlace(pool, "Richmond"), false);
+  assert.equal(isInPlace(pool, "Richmond Hill"), true);
+  assert.equal(isInPlace({ place: "Richmond Memorial Community Centre", municipality: "Ottawa", province: "Ontario" }, "Richmond"), true);
+  const rink = { place: "Walter Baker Sports Centre, Barrhaven", municipality: "Ottawa", province: "Ontario" };
+  assert.equal(isInPlace(rink, "Barrhaven"), true);
+  assert.equal(isInPlace(rink, "Stittsville"), false);
+});
