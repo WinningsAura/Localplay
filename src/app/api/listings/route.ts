@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { readBundledListings, readListings, updateListings, type Listing } from "../../../lib/listingStore";
+import { withOfficialTown } from "../../../lib/townNames";
 import { phone, postalCode, requireAdmin, requireSameOrigin, text, webUrl } from "../../../lib/security";
 
 export async function GET(request: Request) {
@@ -9,7 +10,7 @@ export async function GET(request: Request) {
   if (admin) return NextResponse.json(items, { headers: { "Cache-Control": "private, no-store" } });
   return NextResponse.json(
     items.map((item) => {
-      const { id, icon, name, activity, address, province, municipality, postalCode = "", phone = "", website } = item;
+      const { id, icon, name, activity, address, province, municipality, postalCode = "", phone = "", website } = withOfficialTown(item);
       const coordinates = item as Listing & { latitude?: unknown; longitude?: unknown };
       const latitude = typeof coordinates.latitude === "number" && Number.isFinite(coordinates.latitude) && coordinates.latitude >= -90 && coordinates.latitude <= 90
         ? Math.round(coordinates.latitude * 10_000) / 10_000

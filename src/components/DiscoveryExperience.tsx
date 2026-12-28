@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import ProgramComparison, { type Program } from "./ProgramComparison";
 import PublicListings from "./PublicListings";
 import { distanceKm, recordCoordinates, type Coordinates } from "../lib/geo";
+import { isInPlace, townForVillage } from "../lib/townNames";
 import { canonicalActivity, matchesActivity, matchesAgeGroup } from "../lib/activityCategories";
 import { programId } from "../lib/watchlist";
 import SearchResultAd from "./SearchResultAd";
@@ -84,20 +85,6 @@ function sessionsFor(program: Program) {
     program.sessionCount ??
     (program.time.includes("|") ? program.time.split("|").length : null)
   );
-}
-
-function matchesLocation(
-  record: {
-    place?: string;
-    address?: string;
-    municipality: string;
-    province: string;
-  },
-  query: string,
-) {
-  return `${record.place ?? ""} ${record.address ?? ""} ${record.municipality} ${record.province}`
-    .toLowerCase()
-    .includes(query);
 }
 
 function locationKey(record: { municipality: string; province: string }) {
@@ -353,13 +340,13 @@ export default function DiscoveryExperience({
   const hasExactProgramLocation = useMemo(
     () =>
       !locationQuery ||
-      programs.some((program) => matchesLocation(program, locationQuery)),
+      programs.some((program) => isInPlace(program, locationQuery)),
     [programs, locationQuery],
   );
   const hasExactListingLocation = useMemo(
     () =>
       !locationQuery ||
-      listings.some((listing) => matchesLocation(listing, locationQuery)),
+      listings.some((listing) => isInPlace(listing, locationQuery)),
     [listings, locationQuery],
   );
 
@@ -387,11 +374,14 @@ export default function DiscoveryExperience({
       })
       .then((result: GeocodeResult) => {
         const candidates = result.candidates || [result];
-        const eligibleCandidates = province
+        // LocalPlay's own villages are in Ontario, so "Alliston" is not mistaken for the one in Prince Edward Island.
+        const expectedProvince =
+          province || (townForVillage(location) ? "Ontario" : "");
+        const eligibleCandidates = expectedProvince
           ? candidates.filter(
               (candidate) =>
                 normalizedPlace(candidate.province) ===
-                normalizedPlace(province),
+                normalizedPlace(expectedProvince),
             )
           : candidates;
         if (eligibleCandidates.length > 1) {
@@ -443,7 +433,7 @@ export default function DiscoveryExperience({
                 }
               : program;
           }
-          if (matchesLocation(program, locationQuery))
+          if (isInPlace(program, locationQuery))
             return { ...program, exactLocationMatch: true };
           const coordinates = recordCoordinates(program);
           if (!searchPoint || !coordinates) return null;
@@ -490,7 +480,7 @@ export default function DiscoveryExperience({
   useEffect(() => {
     const exactStoredPrograms = programs.filter(
       (program) =>
-        matchesLocation(program, locationQuery) &&
+        isInPlace(program, locationQuery) &&
         matchesActivity(
           program.activity,
           activity,

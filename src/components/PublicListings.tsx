@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { distanceKm, recordCoordinates, type Coordinates } from "../lib/geo";
+import { isInPlace } from "../lib/townNames";
 import { activityIcon } from "../lib/activityPresentation";
 import { recordOutboundClick } from "../lib/outboundClicks";
 
@@ -73,8 +74,7 @@ export default function PublicListings({ searchPoint, deviceLocation, exactLocat
       const coordinates = recordCoordinates(item);
       return coordinates ? { ...item, distanceKm: distanceKm(deviceLocation, coordinates) } : item;
     }
-    const locationText = `${item.address} ${item.municipality} ${item.province}`.toLowerCase();
-    if (locationText.includes(location)) {
+    if (isInPlace(item, location)) {
       const coordinates = recordCoordinates(item);
       return coordinates && searchPoint
         ? { ...item, exactLocationMatch: true, distanceKm: distanceKm(searchPoint, coordinates) }
