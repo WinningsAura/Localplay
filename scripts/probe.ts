@@ -1,18 +1,34 @@
 import { chromium } from "playwright";
-(async()=>{const b=await chromium.launch();const ctx=await b.newContext({userAgent:"Mozilla/5.0 (compatible; ProgramDetailsBot/1.0)"});
-const clean=(t:string)=>t.replace(/[\w.+-]+@[\w.-]+/g,"[email]").replace(/\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}/g,"[phone]");
-const links=`[...new Set([...document.links].map(a=>a.textContent.trim().replace(/\\s+/g," ").slice(0,60)+"="+a.href).filter(x=>/perfectmind|activecomm|univerus|recdesk|xplor|amilia|activitymessenger|register|registr|guide|\\.pdf/i.test(x)&&!/mailto|tel:/.test(x)))].slice(0,40).join(" ; ")`;
-const page=async(u:string,n=1500)=>{const p=await ctx.newPage();try{const r=await p.goto(u,{waitUntil:"load",timeout:30000});await p.waitForTimeout(3500);console.log("P",u,r?.status(),p.url(),"##",clean((await p.evaluate("document.body.innerText.replace(/\\s+/g,' ')")) as string).slice(0,n),"## LINKS",await p.evaluate(links))}catch(e){console.log("P",u,"ERR",String(e).split("\n")[0])}finally{await p.close()}};
-const uni=async(t:string)=>{const p=await ctx.newPage();await p.goto(`https://app.univerusrec.com/${t}/courses/index.asp`,{waitUntil:"networkidle"});
-const id=await p.evaluate(`Number([...document.querySelectorAll('a[href*="viewSubCategory"]')].map(a=>(a.getAttribute("href").match(/,\\s*(\\d+)\\s*\\)/)||[])[1]).filter(Boolean)[0])`);
-await p.evaluate(`window.viewSubCategory(document.cat_form, ${id})`);await p.waitForTimeout(2500);const f=p.frames().find(x=>x.url().includes("sub.asp"));
-const href=await f?.evaluate(`[...document.querySelectorAll('a.catalog[href*="viewDetails"]')].map(a=>a.getAttribute("href"))[0]`) as string;const cid=href?.match(/,\s*(\d+)\s*\)/)?.[1];
-const t2=await p.evaluate(`fetch("/${t}/courses/course.asp",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({course_id:"${cid}",sub_cat_id:"${id}",sel_season_id:"-1",hide_closed_course_flg:"0",sort_id:"2",right_width:"637",right_height:"800"})}).then(async r=>r.status+" "+(await r.text()))`) as string;
-console.log("P UNI",t,id,href,"## LIST",clean(((await f?.evaluate("document.body.innerText")) as string||"").replace(/\s+/g," ").slice(0,900)),"## HTML",clean(t2.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi,"").replace(/\s+/g," ")).slice(0,6000))};
-const pm=async(name:string,u:string)=>{const p=await ctx.newPage();await p.goto(u,{waitUntil:"load"});await p.waitForTimeout(5000);
-const cats=await p.evaluate(`[...document.querySelectorAll(".bm-category-calendar-link")].map(a=>a.className+"|"+a.textContent.trim())`) as string[];console.log("P PM",name,"cats",cats.join(" ; "));
-for(const c of cats.filter(x=>x.includes("enabled")).slice(0,3)){const n=c.split("|")[1];await p.goto(u,{waitUntil:"load"});await p.waitForTimeout(3500);await p.evaluate(`[...document.querySelectorAll(".bm-category-calendar-link.enabled")].find(a=>a.textContent.trim()===${JSON.stringify(n)}).click()`);await p.waitForTimeout(6000);
-console.log("P PM",name,n,p.url().slice(0,200),"classes",await p.evaluate(`JSON.stringify([".bm-group-item-row",".bm-group-item",".bm-class-container",".bm-event-row",".bm-marker-row"].map(s=>s+":"+document.querySelectorAll(s).length))`),clean((await p.evaluate("document.body.innerText.replace(/\\s+/g,' ')")) as string).slice(400,1600))}};
-await Promise.all([page("https://www.collingwood.ca/recreation/activity-registration"),page("https://www.collingwood.ca/recreation/aquatics",800),page("https://www.midland.ca/explore-play/recreation/"),page("https://www.ramara.ca/recreation-and-community/recreation-and-registration/",3000),page("https://www.oro-medonte.ca/playing-here/recreational-programs/"),page("https://adjtos.ca/recreation-and-culture/",3500),page("https://www.essatownship.on.ca/play-explore/recreation-programs-events/",1200),
-uni("severnpub").catch(e=>console.log("P UNI ERR",String(e))),uni("wasagabeachpub").catch(e=>console.log("P UNI ERR",String(e))),pm("Essa","https://townshipofessa.perfectmind.com/25387/Clients/BookMe4?widgetId=38d0547c-dcab-4165-815b-704a1080725c&embed=False").catch(e=>console.log("P PM ERR",String(e)))]);
-await b.close()})();
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+
+const clean = (t: string) => t.replace(/[\w.+-]+@[\w.-]+/g, "[email]").replace(/\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}/g, "[phone]");
+async function main() {
+  const browser = await chromium.launch();
+  const context = await browser.newContext({ userAgent: "Mozilla/5.0 (compatible; ProgramDetailsBot/1.0)" });
+  const ramara = "https://www.ramara.ca/recreation-and-community/recreation-and-registration/";
+  const urls = [
+    ...["programs-and-courses/", "day-camps/", "seniors-services/", "youth-services/", "sports-and-leagues/", "recreation-guide/"].map((name) => ramara + name),
+    "https://www.midland.ca/explore-play/recreation/recreation-programs/",
+    "https://townofcollingwood.perfectmind.com/", "https://oro-medonte.perfectmind.com/",
+    "https://townofcollingwood.perfectmind.com/SocialSite/MemberRegistration/MemberSignIn",
+    "https://oro-medonte.perfectmind.com/SocialSite/MemberRegistration/MemberSignIn",
+  ];
+  await Promise.all(urls.map(async (url) => {
+    const page = await context.newPage();
+    try {
+      const response = await page.goto(url, { waitUntil: "load", timeout: 30_000 });
+      await page.waitForTimeout(3000);
+      const text = await page.evaluate(() => (document.querySelector("main") || document.body).innerText);
+      const links = await page.evaluate(() => [...document.links].map((a) => (a.textContent || "").trim().slice(0, 60) + "=" + a.href));
+      const useful = [...new Set(links)].filter((link) => /guide|pdf|register|perfectmind|activecomm|univerus|recdesk|BookMe|widget/i.test(link));
+      console.log("P", url, response?.status(), page.url(), "##", clean(text).replace(/\s*\n\s*/g, " | ").slice(0, 7000), "## LINKS", useful.slice(0, 30).join(" ; "));
+    } catch (error) { console.log("P", url, "ERR", String(error).split("\n")[0]); }
+  }));
+  const guide = await fetch("https://www.oro-medonte.ca/media/fr4paug3/winter-recreation-guide-2027-v8.pdf");
+  fs.writeFileSync("guide.pdf", Buffer.from(await guide.arrayBuffer()));
+  execFileSync("pdftotext", ["-layout", "guide.pdf", "guide.txt"]);
+  for (const line of clean(fs.readFileSync("guide.txt", "utf8")).split("\n")) if (line.trim()) console.log("G", line.trimEnd());
+  await browser.close();
+}
+main().catch((error) => console.log("P ERR", String(error)));

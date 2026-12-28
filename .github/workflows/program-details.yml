@@ -6,6 +6,18 @@ on:
 permissions:
   contents: read
 jobs:
+  other:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { town: [Collingwood, Oro-Medonte, Essa, Severn, Wasaga Beach, Tay] } }
+    steps:
+      - uses: actions/checkout@v7
+      - { uses: actions/setup-node@v7, with: { node-version: 22, cache: npm } }
+      - run: npm ci
+      - run: node scripts/refresh-simcoe-programs.mjs
+        env: { LOCALPLAY_MUNICIPALITY: "${{ matrix.town }}", LOCALPLAY_CHROME_PATH: /usr/bin/google-chrome }
+      - run: node -e 'const t=process.env.T;for(const p of JSON.parse(require("fs").readFileSync("data/simcoe-programs.json")))if(p.municipality===t)console.log("PROGRAM "+JSON.stringify(p))'
+        env: { T: "${{ matrix.town }}" }
   probe:
     runs-on: ubuntu-latest
     steps:
@@ -13,4 +25,5 @@ jobs:
       - { uses: actions/setup-node@v7, with: { node-version: 22, cache: npm } }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y poppler-utils
       - run: npx tsx scripts/probe.ts

@@ -52,6 +52,8 @@ const activeNetSources = [
 const perfectMindSources = [
   { municipality: "Newmarket", organization: "Town of Newmarket", url: "https://newmarket.perfectmind.com/Clients/BookMe4?widgetId=15f6af07-39c5-473e-b053-96653f77a406", latitude: 44.0592, longitude: -79.4613 },
   { municipality: "Clearview", organization: "Township of Clearview", url: "https://clearview.perfectmind.com/38974/Marketing/BookMe4?widgetId=c9a2d751-7ef8-4d55-9b41-4edb57d8606a", latitude: 44.4212, longitude: -80.1044 },
+  { municipality: "Collingwood", organization: "Town of Collingwood", url: "https://townofcollingwood.perfectmind.com/Clients/BookMe4?widgetId=15f6af07-39c5-473e-b053-96653f77a406", latitude: 44.5001, longitude: -80.2169 },
+  { municipality: "Oro-Medonte", organization: "Township of Oro-Medonte", url: "https://oro-medonte.perfectmind.com/Clients/BookMe4?widgetId=15f6af07-39c5-473e-b053-96653f77a406", latitude: 44.5667, longitude: -79.5833 },
   { municipality: "Essa", organization: "Township of Essa", url: "https://townshipofessa.perfectmind.com/25387/Clients/BookMe4?widgetId=38d0547c-dcab-4165-815b-704a1080725c&embed=False", latitude: 44.3168, longitude: -79.8839 },
   { municipality: "New Tecumseth", organization: "Town of New Tecumseth", url: "https://townofnewtecumseth.perfectmind.com/23798/Clients/BookMe4?widgetId=fb9cd293-a7d0-48d9-a83a-9bea6a90c05f&embed=False", latitude: 44.1539, longitude: -79.8683 },
   { municipality: "Springwater", organization: "Township of Springwater", url: "https://townshipofspringwater.perfectmind.com/25047/Clients/BookMe4?widgetId=a47cdd9a-3c83-40a6-863a-f991413fc1d9", latitude: 44.4334, longitude: -79.8664 },
@@ -350,8 +352,17 @@ try {
         return Boolean(link);
       }, category);
       if (!clicked) continue;
-      try { await page.waitForSelector(".bm-group-item-row", { timeout: 6_000 }); }
+      try { await page.waitForSelector(".bm-group-item-row, .bm-group-expander", { timeout: 8_000 }); }
       catch { continue; }
+      // Some towns list only the course names until each one is opened.
+      if (!await page.$(".bm-group-item-row")) {
+        for (const expander of await page.$$('.bm-group-expander:not([aria-expanded="true"])')) {
+          await expander.evaluate((element) => element.click());
+          await new Promise((resolve) => setTimeout(resolve, 500));
+        }
+        try { await page.waitForSelector(".bm-group-item-row", { timeout: 8_000 }); } catch { continue; }
+        await new Promise((resolve) => setTimeout(resolve, 1_500));
+      }
       for (let attempt = 0; attempt < 20; attempt += 1) {
         const loaded = await page.evaluate(() => {
           const link = document.querySelector("#load-more");
@@ -515,11 +526,11 @@ try {
               body,
             });
             if (!response.ok) return {};
-            const document = new DOMParser().parseFromString(await response.text(), "text/html");
+            const document = new DOMParser().parseFromString((await response.text()).replace(/<br[^>]*>|<[/]p>/gi, "\n"), "text/html");
             const text = document.body.innerText.replace(/\r/g, "");
-            const age = text.match(/\bAges:\s*([\s\S]*?)(?=Information and Requirements|Registration Dates|$)/i)?.[1]?.trim() || "";
+            const age = text.match(/\bAges?:\s*([^\n]+)/i)?.[1]?.trim() || text.match(/\bages\s+(\d{1,2}\s*(?:\+|(?:-|–|to)\s*\d{1,2}))/i)?.[1] || "";
             return {
-              price: text.match(/\bFee:\s*(\$[0-9,.]+)/i)?.[1] || "",
+              price: text.match(/\bFees?:\s*(\$\d[\d,]*(?:\.\d{2})?)/i)?.[1] || "",
               age: age.length <= 60 ? age : "",
             };
           } catch { return {}; }
