@@ -12,6 +12,7 @@ const activities: [RegExp, string, string, string][] = [
   [/swim|diving/i, "Swimming", "🏊", "#dff5f1"],
   [/hockey/i, "Hockey", "🏒", "#e6edff"],
   [/skat(?:e|ing)/i, "Skating", "⛸️", "#e6edff"],
+  [/curling/i, "Curling", "🥌", "#e6edff"],
   [/soccer/i, "Soccer", "⚽", "#e8f3d9"],
   [/basketball/i, "Basketball", "🏀", "#fff2c9"],
   [/volleyball/i, "Volleyball", "🏐", "#fff2c9"],
@@ -30,15 +31,21 @@ const activities: [RegExp, string, string, string][] = [
   [/\bart\b|\barts\b|artists|paint|draw|pottery|anime|claymation|comic|crafty|water ?colour/i, "Arts", "🎨", "#ffe9e3"],
   [/actors|acting|theatre/i, "Theatre", "🎭", "#ffe9e3"],
   [/chefs|cooking/i, "Cooking", "🍳", "#fff2c9"],
-  [/fitness|\bfit\b|bootcamp|cardio|bodymax|\bab attack|body burn|\bcycle\b|box and burn|mix it up|strength|zumba|stretch|x-fitt/i, "Fitness", "💪", "#fff2c9"],
+  [/fitness|\bfit\b|bootcamp|cardio|bodymax|\bab attack|body burn|\bcycle\b|box and burn|mix it up|strength|zumba|stretch|balance and stability|x-fitt/i, "Fitness", "💪", "#fff2c9"],
 ];
+
+/** Names an activity from a program's own title. */
+export function activityFromTitle(title: string) {
+  const [, activity, emoji, accent] = activities.find(([pattern]) => pattern.test(title)) || [null, "Recreation", "👧👦", "#e6edff"];
+  return { activity, emoji, accent };
+}
 
 const withoutWeekday = (date: string) => date.replace(/^[A-Z][a-z]+day,\s*/, "");
 
 /** Turns a course into a LocalPlay program using only what the catalogue states. */
 export function programFromCourse(course: OshawaCourse) {
   const title = course.title.replace(/\s*★\s*$/, "").trim();
-  const [, activity, emoji, accent] = activities.find(([pattern]) => pattern.test(title)) || [null, "Recreation", "👧👦", "#e6edff"];
+  const { activity, emoji, accent } = activityFromTitle(title);
   const times = [...new Set(course.sessions.map(({ day, start, end }) => `${day} · ${start}–${end}`))];
   const rooms = [...new Set(course.sessions.map(({ room, facility }) => room.includes(facility) ? room : [room, facility].filter(Boolean).join(", ")))];
   // Camps use many rooms in one building, so the building is more useful than the list.
