@@ -145,6 +145,10 @@ export const collections: Record<string, Collection> = {
       notes: string(2000),
     },
   },
+  messages: {
+    key: "contact-messages", idField: "id", actions: ["update", "delete"], permanent: true,
+    fields: { status: (value) => { if (value !== "new" && value !== "done") throw new Error("must be new or done."); return value; } },
+  },
   // Subscribers must consent and verify their own address, so they can only be viewed or removed.
   subscribers: { key: "watchlist-subscribers", idField: "id", actions: ["delete"], fields: {}, permanent: true, secret: ["sessionHash", "verificationHash"] },
   "login-codes": { key: "organizer-login-codes", idField: "email", actions: ["delete"], fields: {}, permanent: true, secret: ["hash"], ...keyed("email") },

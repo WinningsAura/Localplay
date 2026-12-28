@@ -3,6 +3,7 @@ import { chromium } from "playwright";
 const baseUrl = process.env.LOCALPLAY_TEST_URL || "http://127.0.0.1:3020";
 const routes = [
   { path: "/", heading: /Feel at home in your new community/ },
+  { path: "/contact", heading: /Contact us/ },
   { path: "/admin/login", heading: /Admin sign in/ },
   { path: "/organizer/login", heading: /Manage your listing/ },
 ];

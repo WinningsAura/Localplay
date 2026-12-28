@@ -25,7 +25,9 @@ export default function PrivacyPage() {
       <h2>Other LocalPlay features</h2>
       <p>Watchlists can also be stored in your browser. If you choose email notifications or an organizer account, LocalPlay processes the information you provide to operate those separate services. LocalPlay also uses an anonymous first-party analytics identifier for program demand features.</p>
       <h2>Your choices</h2>
-      <p>You can use organizer websites directly instead of following a LocalPlay link. You may clear LocalPlay browser storage and cookies using your browser controls, or clear recent search and program activity from the home page without affecting your watchlist. Contact LocalPlay to ask questions about its privacy practices or request access to personal information associated with an account.</p>
+      <p>You can use organizer websites directly instead of following a LocalPlay link. You may clear LocalPlay browser storage and cookies using your browser controls, or clear recent search and program activity from the home page without affecting your watchlist.</p>
+      <h2>Contact our Privacy Officer</h2>
+      <p>LocalPlay&rsquo;s Privacy Officer is responsible for how we handle personal information. Use the <Link href="/contact?topic=privacy">contact page</Link> to ask a question, make a complaint, or ask to see, correct, or delete your information. We keep the name, email address, and message you send so we can answer you, and you can ask us to delete them. If you are not satisfied with our answer, you can contact the Office of the Privacy Commissioner of Canada.</p>
       <p><Link href="/">Return to LocalPlay</Link></p>
       </article>
     </main>
