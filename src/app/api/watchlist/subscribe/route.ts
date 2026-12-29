@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     const rawToken = token();
     await updateSubscribers((items) => {
       let subscriber = items.find((item) => item.email === address);
-      if (!subscriber) { subscriber = { id: randomUUID(), email: address, consentedAt: now.toISOString(), watchlist: [], pendingWatchlist: watchlist, notifiedSnapshots: {} } satisfies Subscriber; items.push(subscriber); }
+      if (!subscriber) { subscriber = { id: randomUUID(), email: address, consentedAt: now.toISOString(), watchlist: [], pendingWatchlist: watchlist } satisfies Subscriber; items.push(subscriber); }
       subscriber.consentedAt = now.toISOString(); subscriber.analyticsId = request.cookies.get("localplay_analytics")?.value; subscriber.pendingWatchlist = watchlist;
       subscriber.verificationHash = tokenHash(rawToken); subscriber.verificationExpiresAt = new Date(now.getTime() + 30 * 60_000).toISOString(); return items;
     });

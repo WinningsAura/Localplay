@@ -93,3 +93,11 @@ test("the data API is off without a key and rejects wrong keys", () => {
   assert.deepEqual([status(), status("x".repeat(32)), status(key)], [401, 401, undefined]);
   delete process.env.LOCALPLAY_DATA_API_KEY;
 });
+
+test("lead contact details are checked and can be cleared", () => {
+  const update = (fields: DataRecord) => planChange(collections.leads, [{ id: "one", name: "Club", phone: "705-555-0100" }], { action: "update", records: [{ id: "one", ...fields }] }).items[0];
+  assert.equal(update({ email: "Info@Club.ca" }).email, "info@club.ca");
+  assert.equal(update({ email: "" }).email, "");
+  assert.throws(() => update({ email: "not an email" }), /valid email/);
+  assert.throws(() => update({ phone: "12" }), /valid phone/);
+});

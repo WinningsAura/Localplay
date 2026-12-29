@@ -2,6 +2,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { WatchedProgram } from "./watchlist";
+import type { AlertBaselines, ProgramAlert } from "./watchlistAlerts";
 import { readDocument, updateDocument, writeDocument } from "./durableStore";
 
 export type Subscriber = {
@@ -14,13 +15,16 @@ export type Subscriber = {
   sessionHash?: string;
   watchlist: WatchedProgram[];
   pendingWatchlist?: WatchedProgram[];
-  notifiedSnapshots: Record<string, string>;
+  /** Written by an earlier version of the alerts and no longer used. */
+  notifiedSnapshots?: Record<string, string>;
+  alertBaselines?: AlertBaselines;
+  waitingAlerts?: ProgramAlert[];
+  waitingAlertId?: string;
   analyticsId?: string;
 };
 
 const file = path.join(process.cwd(), "data", "watchlist-subscribers.json");
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
-export const snapshot = (program: WatchedProgram) => digest(JSON.stringify([program.title, program.org, program.place, program.time, program.age, program.price, program.url, program.tag]));
 export const token = () => randomBytes(32).toString("base64url");
 export const tokenHash = digest;
 export function unsubscribeToken(id: string) {

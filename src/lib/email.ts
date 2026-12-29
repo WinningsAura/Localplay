@@ -5,7 +5,7 @@ export class EmailDeliveryError extends Error {
 
 type EmailMessage = { to: string; subject: string; html: string };
 
-export async function sendEmail(message: EmailMessage) {
+export async function sendEmail(message: EmailMessage, idempotencyKey?: string) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.LOCALPLAY_EMAIL_FROM;
   if (!apiKey || !from) {
@@ -15,7 +15,7 @@ export async function sendEmail(message: EmailMessage) {
   }
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}) },
     body: JSON.stringify({ from, ...message }),
   });
   if (!response.ok) {

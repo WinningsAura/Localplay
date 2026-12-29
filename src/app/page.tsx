@@ -246,6 +246,8 @@ export default function Home() {
             <span className="brandMark">L</span>Local<span>Play</span>
           </a>
           <p>Local activities. Stronger communities.</p>
+          <a href="/about">About us</a>
+          <a href="/faq">FAQ</a>
           <a href="/contact">Contact us</a>
           <a href="/privacy">Privacy</a>
           <small>© 2026 LocalPlay Canada</small>

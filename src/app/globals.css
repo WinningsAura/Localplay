@@ -5360,30 +5360,29 @@ footer {
 .websiteLeadMetrics > div { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
 .websiteLeadPanel { border-top: 4px solid #1f9363 !important; }
 .websiteLeadFilters { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(180px, 260px); gap: 14px; margin: 20px 0; }
-.websiteLeadFilters label, .websiteLeadControls label { display: flex; flex-direction: column; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
-.websiteLeadFilters input, .websiteLeadFilters select, .websiteLeadControls select, .websiteLeadControls textarea { width: 100%; border: 1px solid #d8dde6; border-radius: 9px; padding: 11px 12px; background: #fff; color: var(--ink); font: 14px "DM Sans"; text-transform: none; }
-.websiteLeadGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.websiteLeadCard { min-width: 0; border: 1px solid #e0e5df; border-radius: 15px; padding: 20px; background: linear-gradient(145deg, #fff, #f8fbf9); }
-.websiteLeadCardHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.websiteLeadCard h3 { margin: 5px 0 0; font: 800 20px "Manrope"; }
+.websiteLeadFilters label { display: flex; flex-direction: column; gap: 7px; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+.websiteLeadFilters input, .websiteLeadFilters select { width: 100%; border: 1px solid #d8dde6; border-radius: 9px; padding: 11px 12px; background: #fff; color: var(--ink); font: 14px "DM Sans"; text-transform: none; }
+.websiteLeadTable { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.websiteLeadTable th { padding: 10px 8px; border-bottom: 2px solid #dfe5de; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-align: left; text-transform: uppercase; }
+.websiteLeadTable th:nth-child(1) { width: 25%; }
+.websiteLeadTable th:nth-child(2) { width: 16%; }
+.websiteLeadTable th:nth-child(3) { width: 21%; }
+.websiteLeadTable th:nth-child(5) { width: 14%; }
+.websiteLeadTable td { padding: 16px 8px; border-bottom: 1px solid #e5e9e4; vertical-align: top; overflow-wrap: anywhere; }
+.websiteLeadTable h3 { margin: 4px 0 0; font: 800 16px "Manrope"; }
+.websiteLeadTable input, .websiteLeadTable select, .websiteLeadTable textarea { width: 100%; border: 1px solid #d8dde6; border-radius: 9px; padding: 10px; background: #fff; color: var(--ink); font: 13px "DM Sans"; }
+.websiteLeadTable textarea { resize: vertical; min-height: 90px; }
+.websiteLeadTable button { width: 100%; margin: 8px 0; border-radius: 9px; padding: 10px; background: #1f7b56; color: #fff; font-weight: 800; }
+.websiteLeadTable button:disabled { opacity: 0.55; }
+.websiteLeadTable small { color: var(--muted); font-size: 11px; }
 .websiteLeadActivity { color: #1f7b56; font-size: 10px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; }
-.websiteLeadStatus { flex: none; border-radius: 999px; padding: 6px 9px; background: #eef2f8; color: #465268; font-size: 10px; font-weight: 800; }
-.websiteLeadStatus.status-new { background: #e8f0ff; color: #2455a3; }
-.websiteLeadStatus.status-contacted { background: #fff2c9; color: #775600; }
-.websiteLeadStatus.status-interested { background: #dcf6e8; color: #176844; }
-.websiteLeadStatus.status-not_interested { background: #f4e8e6; color: #8b3930; }
-.websiteLeadStatus.status-website_found { background: #eee9ff; color: #563ba8; }
-.websiteLeadAddress { margin: 14px 0 8px; color: var(--muted); line-height: 1.45; }
-.websiteLeadLinks { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 10px; }
-.websiteLeadLinks a { color: var(--blue); font-size: 13px; font-weight: 800; }
-.websiteLeadCard > small { display: block; color: var(--muted); font-size: 11px; }
-.websiteLeadControls { display: grid; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #e5e9e4; }
-.websiteLeadControls textarea { resize: vertical; min-height: 78px; }
-.websiteLeadControls button { justify-self: start; border-radius: 9px; padding: 10px 15px; background: #1f7b56; color: #fff; font-weight: 800; }
-.websiteLeadControls button:disabled { opacity: 0.55; }
+.websiteLeadAddress { margin: 6px 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.websiteLeadLinks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.websiteLeadLinks a, .websiteLeadAction { color: var(--blue); font-size: 13px; font-weight: 800; }
+.websiteLeadAction { display: inline-block; margin-top: 8px; }
 .websiteLeadError { margin-bottom: 18px; color: #9b3027; }
-@media (max-width: 900px) { .websiteLeadMetrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .websiteLeadGrid { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { .websiteLeadTitle { align-items: flex-start; } .websiteLeadTitle .reviewTotal { width: 100%; } .websiteLeadFilters { grid-template-columns: 1fr; } .websiteLeadCard { padding: 16px; } .websiteLeadCardHead { flex-direction: column; } }
+@media (max-width: 900px) { .websiteLeadMetrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .websiteLeadTable, .websiteLeadTable tbody, .websiteLeadTable tr, .websiteLeadTable td { display: block; } .websiteLeadTable thead { display: none; } .websiteLeadTable tr { margin-bottom: 16px; border: 1px solid #e0e5df; border-radius: 15px; padding: 14px; } .websiteLeadTable td { border: 0; padding: 7px 0; } .websiteLeadTable td:not(:first-child)::before { content: attr(data-label); display: block; margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 800; } .websiteLeadTable input, .websiteLeadTable select, .websiteLeadTable textarea { font-size: 16px; } }
+@media (max-width: 600px) { .websiteLeadTitle { align-items: flex-start; } .websiteLeadTitle .reviewTotal { width: 100%; } .websiteLeadFilters { grid-template-columns: 1fr; } }
 @media (max-width: 420px) { .websiteLeadMetrics { grid-template-columns: 1fr; } }
 
 /* Visitor search consent and keyboard-accessible suggestions */

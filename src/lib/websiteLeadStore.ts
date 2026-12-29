@@ -9,6 +9,7 @@ export type WebsiteLead = {
   activity: string;
   address: string;
   phone: string;
+  email?: string;
   googleMapsUrl: string;
   municipality: string;
   province: string;
@@ -20,7 +21,7 @@ export type WebsiteLead = {
   officialWebsite?: string;
 };
 
-export type WebsiteLeadObservation = Omit<WebsiteLead, "id" | "status" | "notes" | "discoveredAt" | "lastSeenAt">;
+export type WebsiteLeadObservation = Omit<WebsiteLead, "id" | "email" | "status" | "notes" | "discoveredAt" | "lastSeenAt">;
 
 const key = "website-opportunity-leads";
 const empty = async (): Promise<WebsiteLead[]> => [];
@@ -41,6 +42,8 @@ export async function syncWebsiteLeads(observations: WebsiteLeadObservation[]) {
         ...existing,
         ...observation,
         id,
+        // Keeps a number that was added by hand when a later search has none.
+        phone: observation.phone || existing?.phone || "",
         status: websiteFound ? "website_found" : existing?.status || "new",
         notes: existing?.notes || "",
         discoveredAt: existing?.discoveredAt || now,
@@ -51,7 +54,7 @@ export async function syncWebsiteLeads(observations: WebsiteLeadObservation[]) {
   });
 }
 
-export async function updateWebsiteLead(id: string, update: { status: WebsiteLeadStatus; notes: string }) {
+export async function updateWebsiteLead(id: string, update: { status: WebsiteLeadStatus; notes: string; phone?: string; email?: string }) {
   let found: WebsiteLead | null = null;
   await updateDocument<WebsiteLead[]>(key, empty, (current) => current.map((item) => {
     if (item.id !== id) return item;
