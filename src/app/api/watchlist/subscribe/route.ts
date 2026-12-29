@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { email, rateLimit, clientKey, requireSameOrigin, text, webUrl } from "../../../../lib/security";
-import { escapeHtml, sendEmail } from "../../../../lib/email";
+import { EmailDeliveryError, escapeHtml, sendEmail } from "../../../../lib/email";
 import { token, tokenHash, updateSubscribers, type Subscriber } from "../../../../lib/watchlistStore";
 import type { WatchedProgram } from "../../../../lib/watchlist";
 
@@ -34,6 +34,7 @@ export async function POST(request: NextRequest) {
     await sendEmail({ to: address, subject: "Confirm your LocalPlay watchlist", html: `<p>Confirm your email to receive updates for ${watchlist.length} watched ${watchlist.length === 1 ? "listing" : "listings"}.</p><p><a href="${escapeHtml(verifyUrl)}">Confirm my watchlist</a></p><p>This link expires in 30 minutes. If you did not request this, ignore this email.</p>` });
     return NextResponse.json({ ok: true, message: "Check your email to confirm notifications." });
   } catch (error) {
+    if (error instanceof EmailDeliveryError) return NextResponse.json({ error: "We couldn’t send the confirmation email, so alerts aren’t on yet. Your saved activities are still on this device. Please try again later." }, { status: 503 });
     return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to create subscription." }, { status: 400 });
   }
 }
