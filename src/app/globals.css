@@ -5511,3 +5511,16 @@ footer {
   .returningVisitor { padding: 18px; }
   .returningVisitorHead h2 { font-size: 25px; }
 }
+
+/* Privacy and contact pages */
+.legalPage {
+  padding-block: 40px 120px;
+}
+.legalPage p,
+.legalPage form {
+  max-width: 760px;
+}
+.legalPage p a {
+  color: #1f4fd8;
+  text-decoration: underline;
+}

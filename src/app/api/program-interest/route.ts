@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireSameOrigin, text, webUrl } from "../../../lib/security";
 import { recordProgramInterestEvent } from "../../../lib/programInterestStore";
 import type { WatchedProgram } from "../../../lib/watchlist";
+import { mayBeInQuebec } from "../../../lib/visitorLocation";
 import { operatingLimits } from "../../../lib/operatingLimits";
 
 function programs(value: unknown, maximum: number): WatchedProgram[] {
@@ -18,7 +19,8 @@ export async function POST(request: NextRequest) {
   if (!operatingLimits.analyticsWrites) return NextResponse.json({ ok: true, recorded: false }, { status: 202 });
   try {
     const body = await request.json();
-    const analyticsId = request.cookies.get("localplay_analytics")?.value || randomUUID();
+    // Visitors who may be in Quebec get no analytics ID, and no copy of their watchlist is kept.
+    const analyticsId = mayBeInQuebec(request.headers) ? "" : request.cookies.get("localplay_analytics")?.value || randomUUID();
     const action = String(body.action || "");
     const displayed = action === "activity" || action === "search" ? programs(body.programs, 500) : [];
     const watchlist = action === "activity" ? programs(body.watchlist, 100) : action === "watchlist" ? programs(body.programs, 100) : [];
@@ -26,6 +28,7 @@ export async function POST(request: NextRequest) {
     const fields = { detail: "detailClicks", watchlist: "watchlistAdds", registration: "registrationClicks" } as const;
     const eventField = action === "event" ? fields[body.event as keyof typeof fields] : undefined;
     if (!["watchlist", "activity", "search", "event"].includes(action) || (action === "event" && !eventField)) throw new Error("Invalid analytics action.");
+    if (!analyticsId && action === "watchlist") return NextResponse.json({ ok: true, recorded: false }, { status: 202 });
     const eventId = action === "event" ? text(body.eventId, 100) || randomUUID() : randomUUID();
     const occurredAt = new Date().toISOString();
     await recordProgramInterestEvent({
@@ -42,7 +45,7 @@ export async function POST(request: NextRequest) {
         current[field] += 1;
         data.demand[program.id] = current;
       };
-      if (action === "watchlist" || action === "activity") data.anonymousWatchlists[analyticsId] = watchlist;
+      if (analyticsId && (action === "watchlist" || action === "activity")) data.anonymousWatchlists[analyticsId] = watchlist;
       for (const program of displayed) {
         const current = data.searches[program.id];
         data.searches[program.id] = { program, count: (current?.count || 0) + 1 };
@@ -51,7 +54,7 @@ export async function POST(request: NextRequest) {
       if (eventProgram && eventField) addDemand(eventProgram, eventField);
     });
     const response = NextResponse.json({ ok: true });
-    response.cookies.set("localplay_analytics", analyticsId, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365 });
+    if (analyticsId) response.cookies.set("localplay_analytics", analyticsId, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365 });
     return response;
   } catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to record analytics." }, { status: 400 }); }
 }

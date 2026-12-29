@@ -188,7 +188,12 @@ export default function DiscoveryExperience({
           .then((response) => (response.ok ? response.json() : null))
           .then((result) => {
             if (result?.label)
-              setDeviceLocation({ ...point, label: result.label });
+              setDeviceLocation({
+                ...point,
+                label: result.label,
+                municipality: result.municipality,
+                province: result.province,
+              });
           })
           .catch(() => undefined);
       },
@@ -200,18 +205,15 @@ export default function DiscoveryExperience({
   useEffect(() => {
     if (!searchFormSubmitted) return;
     if (location && locationStatus !== "ready") return;
-    const locationSource = location
-      ? "manual"
-      : deviceLocation
-        ? "browser"
-        : "unavailable";
-    const userLocation =
-      selectedLocation?.label ||
-      location ||
-      deviceLocation?.label ||
-      "Location unavailable";
+    // Where the visitor is, not the place they typed. Only the town is sent, and only when they
+    // shared it. Otherwise the server uses the approximate city of their internet connection.
+    const sharedLocation = deviceLocation?.municipality
+      ? [deviceLocation.municipality, deviceLocation.province]
+          .filter(Boolean)
+          .join(", ")
+      : "";
     const key =
-      `${activity}|${resolvedLocation}|${resolvedProvince}|${age}|${locationSource}|${userLocation}`.toLowerCase();
+      `${activity}|${resolvedLocation}|${resolvedProvince}|${age}|${sharedLocation}`.toLowerCase();
     if (trackedSearches.current.has(key)) return;
     trackedSearches.current.add(key);
     if (process.env.NEXT_PUBLIC_LOCALPLAY_ANALYTICS_WRITES_ENABLED !== "1") return;
@@ -223,8 +225,7 @@ export default function DiscoveryExperience({
         locationInput: resolvedLocation,
         province: resolvedProvince,
         age,
-        userLocation,
-        locationSource,
+        sharedLocation,
       }),
     }).catch(() => undefined);
   }, [
@@ -233,11 +234,8 @@ export default function DiscoveryExperience({
     location,
     resolvedLocation,
     resolvedProvince,
-    selectedLocation,
-    province,
     age,
     deviceLocation,
-    deviceLocationStatus,
     locationStatus,
   ]);
 

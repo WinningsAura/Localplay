@@ -67,6 +67,16 @@ assert.equal((await call("", removeSubmission)).status, 400);
 assert.equal((await review(`Bearer ${key}`, { status: "rejected" })).status, 200);
 assert.equal((await call("", removeSubmission)).status, 200);
 
+const contactUrl = `${base}/api/contact`;
+const write = (body) => fetch(contactUrl, { method: "POST", headers: json, body: JSON.stringify({ topic: "Privacy request", name: "Tester", email: contact, message: "Please delete my data.", ...body }) });
+assert.equal((await write({ email: "nope" })).status, 400);
+assert.equal((await write({ website: "spam" })).status, 201, "A bot is not told it was ignored.");
+assert.equal((await write({})).status, 201);
+assert.equal((await fetch(contactUrl)).status, 401, "Only an administrator can read messages.");
+const received = (await call(`?collection=messages&search=${encodeURIComponent(contact)}`)).data.records;
+assert.equal(received.length, 1);
+assert.equal((await call("", { collection: "messages", action: "delete", records: [{ id: received[0].id }], apply: true })).status, 200);
+
 for (const name of ["admin-account", "login-codes", "subscribers"]) {
   const response = await call(`?collection=${name}`);
   assert.equal(response.status, 200);

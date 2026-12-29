@@ -32,6 +32,12 @@ const destinationGroups: readonly DestinationGroup[] = [
         label: "Advertising",
         description: "Moderate campaign requests",
       },
+      {
+        href: "/admin/messages",
+        icon: "✉",
+        label: "Messages",
+        description: "Answer contact requests",
+      },
     ],
   },
   {
