@@ -14,13 +14,13 @@ const sections: { title: string; questions: { question: string; answer: ReactNod
       { question: "Does it cost anything to use?", answer: <p>No. Searching, comparing, saving programs and getting email alerts are free. Any program fee is set by the organizer and paid to them, not to LocalPlay.</p> },
       { question: "Can I register for a program on LocalPlay?", answer: <p>No. Use the link on the listing to go to the organizer&rsquo;s official page, and register there.</p> },
       { question: "Which places do you cover?", answer: <p>You can search anywhere in Canada, but most of our listings are in Ontario. Some towns have many programs and others have only a few so far.</p> },
-      { question: "What if nothing appears for my town?", answer: <p>Try a broader activity, remove filters, or search a nearby town. If you know a program we are missing, <Link href="/contact">tell us</Link>.</p> },
+      { question: "What if nothing appears for my town?", answer: <p>We show places nearby, such as clubs, arenas and studios, and check some of their websites for programs. We have not reviewed those results, so confirm them with the place. You can also try a broader activity or a nearby town. If you know a program we are missing, <Link href="/contact">tell us</Link>.</p> },
     ],
   },
   {
     title: "Listings",
     questions: [
-      { question: "Where does the information come from?", answer: <p>From public websites, such as town booking pages and organizers&rsquo; own sites, and from organizers who send us their programs. A listing does not mean the organizer works with LocalPlay or that we recommend the program.</p> },
+      { question: "Where does the information come from?", answer: <p>From public websites, such as town booking pages and organizers&rsquo; own sites, and from organizers who send us their programs. Suggested places nearby come from OpenStreetMap. A listing does not mean the organizer works with LocalPlay or that we recommend the program.</p> },
       { question: "How current are the listings?", answer: <p>Each program shows the date it was last checked, when we have one. Times, prices and spaces can change after that, so confirm on the official page before you register or travel.</p> },
       { question: "Something is wrong. How do I get it fixed?", answer: <p>Use the <Link href="/contact">contact page</Link>, choose <strong>Correct or remove a listing</strong>, and tell us the program and what needs to change.</p> },
     ],

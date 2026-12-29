@@ -76,6 +76,12 @@ Subscriber records are stored in PostgreSQL, so email alerts require a database 
 - A run sends at most 70 emails to stay inside Resend's free daily allowance. The rest wait for the next run.
 - `GET /api/admin/data?view=alerts` shows the last run and what the next one would send, without sending it.
 
+## Searches with no results
+
+When a search finds no published program, the page lists the closest places from `data/nearby-places.json` (OpenStreetMap, see `data/README.md`) and asks `/api/live-programs/<place>` to read up to six of their websites. This needs no API key or paid provider. The reader identifies itself as `LocalPlayBot`, follows `robots.txt`, reads at most four pages within nine seconds, and only visits websites from that file. What it finds is labelled as not reviewed and is not saved to the catalogue. Answers are cached for a week, or a day when nothing was found.
+
+To refresh the places, export the same tags from Overpass and run `python3 scripts/build-nearby-places.py export.json data/nearby-places.json`.
+
 ## Verified discovery providers
 
 Discovery is off by default. Verified organization discovery needs a PostgreSQL connection, `GOOGLE_PLACES_API_KEY`, `LOCALPLAY_PAID_DISCOVERY_ENABLED=1`, `LOCALPLAY_ENRICHMENT_ENABLED=1`, and `LOCALPLAY_DURABLE_ENRICHMENT_WRITES_ENABLED=1`; `TAVILY_API_KEY` is an optional fallback. Read [`docs/free-tier-operating-limits.md`](docs/free-tier-operating-limits.md) before enabling any of these flags in production. Google Places runs an activity-specific local organization search. LocalPlay first fetches the verified official website directly, follows same-origin program, event, registration, schedule, and pricing links, parses HTML cards and tables plus JSON-LD, and reads supported official JSON catalogs such as WooCommerce. Direct results are cached for 24 hours. Tavily runs only when the bounded direct pass does not find sufficient program evidence, and its results are cached per provider and activity for 14 days. Only programs with a matching Google organization, supported locality, a distinct title, and at least two sourced details are published. Weak or ambiguous candidates are stored in the `discovery-review-queue` document for review.
