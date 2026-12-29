@@ -70,7 +70,11 @@ Organizer login codes are displayed only in development. A production email prov
 
 Visitors can save up to 100 programs in their browser without an account. Email alerts use passwordless email verification. Configure `RESEND_API_KEY`, `LOCALPLAY_EMAIL_FROM`, `LOCALPLAY_PUBLIC_URL`, and `LOCALPLAY_CRON_SECRET` to enable delivery.
 
-Subscriber records are stored in PostgreSQL, so email alerts require a database connection. After refreshing the catalogue, POST the complete current `WatchedProgram[]` as `{ "programs": [...], "catalogComplete": true }` to `/api/watchlist/notify` using `Authorization: Bearer <LOCALPLAY_CRON_SECRET>`. The endpoint sends a digest only when stored listing details materially changed. Omit `catalogComplete` for a partial update so absent records are not treated as removed.
+Subscriber records are stored in PostgreSQL, so email alerts require a database connection. `vercel.json` schedules a daily request to `/api/watchlist/notify`, which compares every verified watchlist with the published catalogue, live organizer listings and stored discoveries, and emails one digest per subscriber when something changed. Vercel authenticates that request with an environment variable named exactly `CRON_SECRET` (at least 16 characters); until it is set the check refuses to run. The endpoint also accepts `LOCALPLAY_CRON_SECRET`. Any posted program list is ignored.
+
+- Counts of spaces and check dates do not trigger an email. A program must be missing for about a day before it is reported as no longer listed.
+- A run sends at most 70 emails to stay inside Resend's free daily allowance. The rest wait for the next run.
+- `GET /api/admin/data?view=alerts` shows the last run and what the next one would send, without sending it.
 
 ## Verified discovery providers
 

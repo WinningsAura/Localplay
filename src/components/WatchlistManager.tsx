@@ -210,7 +210,9 @@ export default function WatchlistManager() {
           <>
             <p>
               Notifications are active for <strong>{maskedEmail}</strong>.
-              Changes you make here are synchronized automatically.
+              We check your saved programs once a day and email you only when
+              something changes. Changes you make here are synchronized
+              automatically.
             </p>
             <button className="dangerLink" onClick={unsubscribe} disabled={busy}>
               {busy ? "Unsubscribing…" : "Unsubscribe from emails"}
@@ -219,8 +221,9 @@ export default function WatchlistManager() {
         ) : (
           <form onSubmit={subscribe}>
             <p>
-              We’ll email you when a watched schedule, price, availability,
-              location or registration detail changes.
+              Once a day, we compare your saved programs with our listings. We’ll
+              email you when a schedule, price, availability, location, age or
+              registration page changes.
             </p>
             <label>
               Email address
