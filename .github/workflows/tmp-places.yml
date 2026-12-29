@@ -5,33 +5,15 @@ on:
     paths: [.github/workflows/tmp-places.yml]
 permissions:
   contents: read
+  actions: read
 jobs:
   export:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: places, run-id: 52588672401, github-token: "${{ github.token }}" }
       - run: |
-          cat > run.py <<'P'
-          import json,time,urllib.request,urllib.parse
-          prov=["ON","QC","BC","AB","MB","SK","NS","NB","NL","PE","YT","NT","NU"]
-          hosts=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter"]
-          Q='''[out:json][timeout:240];area["ISO3166-2"="CA-%s"]->.a;
-          (nwr(area.a)["name"]["leisure"~"^(sports_centre|sports_hall|fitness_centre|ice_rink|dance|horse_riding|swimming_pool|golf_course|bowling_alley|trampoline_park|water_park|escape_game|hackerspace)$"];
-          nwr(area.a)["name"]["club"];
-          nwr(area.a)["name"]["amenity"~"^(community_centre|dancing_school|music_school|arts_centre|social_centre)$"];
-          nwr(area.a)["name"]["sport"]["website"];);out center tags;'''
-          out={}
-          for p in prov:
-              for n in range(6):
-                  try:
-                      r=urllib.request.Request(hosts[n%2],data=urllib.parse.urlencode({"data":Q%p}).encode(),headers={"User-Agent":"activity-directory-export/1.0"})
-                      d=json.load(urllib.request.urlopen(r,timeout=280)); 
-                      if d.get("remark") and not d["elements"]: raise Exception(d["remark"])
-                      out[p]=d["elements"]; print(p,len(d["elements"]),d["osm3s"]["timestamp_osm_base"],flush=True); break
-                  except Exception as e: print(p,"retry",str(e)[:120],flush=True); time.sleep(25)
-              time.sleep(4)
-          json.dump(out,open("places.json","w"))
-          P
-          python3 run.py
-      - uses: actions/upload-artifact@v4
-        with: { name: places, path: places.json, retention-days: 1 }
+          python3 scripts/build-nearby-places.py places.json out.json
+          echo BEGINDATA; xz -9e -c out.json | base64 -w 4000; echo ENDDATA
