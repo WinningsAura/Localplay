@@ -4,14 +4,25 @@ export type VisitorLocationSource = "manual" | "browser" | "network" | "unavaila
 const decoded = (value: string | null) => { try { return decodeURIComponent(value || "").trim(); } catch { return ""; } };
 
 /**
+ * Quebec limits technology that identifies, locates or profiles people unless they turn it on. A
+ * Canadian connection with no province is treated the same way, because it could be in Quebec.
+ */
+export function mayBeInQuebec(headers: Headers) {
+  const region = decoded(headers.get("x-vercel-ip-country-region")).toUpperCase();
+  return decoded(headers.get("x-vercel-ip-country")).toUpperCase() === "CA" && (!region || region === "QC");
+}
+
+/**
  * Where a visitor is: the town they chose to share, or else the approximate city that Vercel derives
- * from their internet connection. The IP address itself is not read or stored.
+ * from their internet connection. The IP address itself is not read or stored. Nothing is estimated for Quebec.
  */
 export function visitorLocation(headers: Headers, shared: string): { userLocation: string; locationSource: VisitorLocationSource } {
   if (shared) return { userLocation: shared, locationSource: "browser" };
   const code = decoded(headers.get("x-vercel-ip-country")).toUpperCase();
+  const region = decoded(headers.get("x-vercel-ip-country-region")).toUpperCase();
+  if (mayBeInQuebec(headers)) return { userLocation: "Location unavailable", locationSource: "unavailable" };
   const country = /^[A-Z]{2}$/.test(code) ? new Intl.DisplayNames(["en"], { type: "region" }).of(code) || code : "";
-  const place = [decoded(headers.get("x-vercel-ip-city")), decoded(headers.get("x-vercel-ip-country-region")), country].filter(Boolean).join(", ").slice(0, 300);
+  const place = [decoded(headers.get("x-vercel-ip-city")), region, country].filter(Boolean).join(", ").slice(0, 300);
   return place ? { userLocation: place, locationSource: "network" } : { userLocation: "Location unavailable", locationSource: "unavailable" };
 }
 
