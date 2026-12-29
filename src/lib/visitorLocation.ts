@@ -26,6 +26,20 @@ export function visitorLocation(headers: Headers, shared: string): { userLocatio
   return place ? { userLocation: place, locationSource: "network" } : { userLocation: "Location unavailable", locationSource: "unavailable" };
 }
 
+/**
+ * LocalPlay covers Canada only, so searches from elsewhere, which include search-engine robots, are
+ * not counted. An unknown country is not treated as foreign.
+ */
+export function isOutsideCanada(headers: Headers) {
+  const country = decoded(headers.get("x-vercel-ip-country")).toUpperCase();
+  return Boolean(country) && country !== "CA";
+}
+
+/** Whether a saved search was estimated to come from another country, before those stopped being recorded. */
+export function searchedOutsideCanada(search: { userLocation: string; locationSource: VisitorLocationSource }) {
+  return search.locationSource === "network" && !/(^|, )Canada$/.test(search.userLocation);
+}
+
 /** What the admin table shows. */
 export function describeVisitorLocation(search: { userLocation: string; locationSource: VisitorLocationSource }) {
   if (search.locationSource === "manual") return { place: "Not recorded", note: "Older search" };

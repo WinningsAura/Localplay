@@ -3,12 +3,14 @@ import { requireAdmin } from "../../../../lib/security";
 import { readSubscribers } from "../../../../lib/watchlistStore";
 import { readProgramInterest } from "../../../../lib/programInterestStore";
 import { readSearchAnalytics } from "../../../../lib/searchAnalyticsStore";
+import { searchedOutsideCanada } from "../../../../lib/visitorLocation";
 import { readEnrichmentQueue } from "../../../../lib/enrichmentQueueStore";
 import { readProviderEnrichmentQueue } from "../../../../lib/providerEnrichmentQueueStore";
 
 export async function GET(request: Request) {
   const denied = await requireAdmin(request); if (denied) return denied;
-  const [all, interest, inputSearches, enrichmentQueue, providerEnrichmentQueue] = await Promise.all([readSubscribers(), readProgramInterest(), readSearchAnalytics(), readEnrichmentQueue(), readProviderEnrichmentQueue()]);
+  const [all, interest, savedSearches, enrichmentQueue, providerEnrichmentQueue] = await Promise.all([readSubscribers(), readProgramInterest(), readSearchAnalytics(), readEnrichmentQueue(), readProviderEnrichmentQueue()]);
+  const inputSearches = savedSearches.filter((search) => !searchedOutsideCanada(search));
   const verified = all.filter((subscriber) => subscriber.verifiedAt);
   const pending = all.filter((subscriber) => !subscriber.verifiedAt);
   const linkedAnalyticsIds = new Set(all.map((subscriber) => subscriber.analyticsId).filter(Boolean));
