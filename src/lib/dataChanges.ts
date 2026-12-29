@@ -143,6 +143,7 @@ export const collections: Record<string, Collection> = {
     fields: {
       status: (value) => { if (!leadStatuses.includes(String(value))) throw new Error(`must be one of: ${leadStatuses.join(", ")}.`); return value; },
       notes: string(2000),
+      phone: checked((value) => phone(value)), email: checked((value) => value.trim() ? email(value) : ""), officialWebsite: checked((value) => webUrl(value)),
     },
   },
   messages: {

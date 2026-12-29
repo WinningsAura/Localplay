@@ -28,7 +28,7 @@ Existing records are never overwritten. Runtime files that a clean checkout does
 | Collection | Can change | Undo |
 |---|---|---|
 | `programs`, `listings`, `advertisements` | Add, update, delete | Yes |
-| `leads` | Update status and notes, delete | Yes |
+| `leads` | Update status, notes, phone, email and official website, delete | Yes |
 | `clicks`, `errors`, `demand` | Delete | Yes |
 | `submissions` | Update details, delete unless approved | No |
 | `subscribers`, `login-codes`, `searches` | Delete | No |
