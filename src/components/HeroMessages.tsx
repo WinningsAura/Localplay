@@ -3,9 +3,9 @@
 import { KeyboardEvent, useState } from "react";
 
 const messages = [
-  { eyebrow: "FOR NEW RESIDENTS", shortLabel: "New residents", tone: "newcomers", title: <>Feel at home in your <em>new community.</em></>, description: "Explore your new community, discover activities and build routines for you and your family in one welcoming place." },
-  { eyebrow: "FOR EXISTING RESIDENTS", shortLabel: "Existing residents", tone: "residents", title: <><span className="headlineLine">See your neighbourhood</span>{" "}<em className="headlineLine">with fresh eyes.</em></>, description: "Discover more nearby programs and follow your community for what opens next." },
-  { eyebrow: "FOR EVERY COMMUNITY", shortLabel: "Every community", tone: "community", title: <>Find something you&apos;ll <em>love to do.</em></>, description: "Explore local sports, recreation, classes and organizations—wherever you call home." },
+  { shortLabel: "New residents", tone: "newcomers", title: <>Feel at home in your <em>new community.</em></>, description: "Explore your new community, discover activities and build routines for you and your family in one welcoming place." },
+  { shortLabel: "Existing residents", tone: "residents", title: <><span className="headlineLine">See your neighbourhood</span>{" "}<em className="headlineLine">with fresh eyes.</em></>, description: "Discover more nearby programs and follow your community for what opens next." },
+  { shortLabel: "Every community", tone: "community", title: <>Find something you&apos;ll <em>love to do.</em></>, description: "Explore local sports, recreation, classes and organizations—wherever you call home." },
 ];
 
 export default function HeroMessages() {
@@ -38,7 +38,7 @@ export default function HeroMessages() {
           aria-controls={`localplay-audience-panel-${index}`}
           onClick={() => setActiveIndex(index)}
           onKeyDown={(event) => moveTab(event, index)}
-          key={message.eyebrow}
+          key={message.tone}
         >
           {message.shortLabel}
         </button>
@@ -49,10 +49,9 @@ export default function HeroMessages() {
       id={`localplay-audience-panel-${activeIndex}`}
       role="tabpanel"
       aria-labelledby={`localplay-audience-tab-${activeIndex}`}
-      key={active.eyebrow}
+      key={active.tone}
     >
       <div className="heroCopy">
-        <div className="heroAudience">{active.eyebrow}</div>
         <h1>{active.title}</h1>
         <p>{active.description}</p>
       </div>

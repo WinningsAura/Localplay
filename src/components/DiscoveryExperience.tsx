@@ -605,61 +605,28 @@ export default function DiscoveryExperience({
       ([left], [right]) =>
         left.localeCompare(right, "en-CA", { sensitivity: "base" }),
     );
-    const rain = [
-      "01011010",
-      "11000101",
-      "00110110",
-      "10101100",
-      "01101001",
-      "10010110",
-      "00101101",
-      "11100010",
-      "01001101",
-      "10110010",
-      "00111001",
-      "11010010",
-    ];
     return (
       <section className="platformOverview shell" id="discovery">
-        <div className="matrixRain" aria-hidden="true">
-          {rain.map((numbers, index) => (
-            <span
-              style={
-                {
-                  "--column": index,
-                  "--delay": `${-(index % 6) * 0.75}s`,
-                  "--duration": `${5 + (index % 4)}s`,
-                } as React.CSSProperties
-              }
-              key={`${numbers}-${index}`}
-            >
-              {numbers.split("").map((number, digit) => (
-                <i key={digit}>{number}</i>
-              ))}
-            </span>
-          ))}
-        </div>
         <div className="overviewContent">
           <div className="overviewIntro">
             <span className="kicker">LOCALPLAY AT A GLANCE</span>
             <h2>Explore activities across Canada.</h2>
             <p>
-              Select any number below to view the records behind it, or start
-              with an activity and location above.
+              Tap any number to see what is behind it.
             </p>
           </div>
           <div className="statGrid">
             <a href="/?browse=programs#discovery">
-              <strong>{aggregates.programCount}</strong>
-              <span>Program records</span>
+              <strong>{aggregates.programCount.toLocaleString("en-CA")}</strong>
+              <span>Programs to explore</span>
             </a>
             <a href="/?browse=listings#discovery">
-              <strong>{aggregates.listingCount}</strong>
-              <span>Organizer listings</span>
+              <strong>{aggregates.listingCount.toLocaleString("en-CA")}</strong>
+              <span>Local organizers</span>
             </a>
             <a href="/?browse=listings#discovery">
               <strong>{aggregates.provinceCount}</strong>
-              <span>Provinces represented</span>
+              <span>Provinces and territories</span>
             </a>
           </div>
           <div className="breakdownGrid">
@@ -677,21 +644,21 @@ export default function DiscoveryExperience({
                       key={name}
                     >
                       <span>{name}</span>
-                      <b>{count}</b>
+                      <b>{count.toLocaleString("en-CA")}</b>
                     </a>
                   ))}
               </div>
             </article>
             <article>
               <h3>Listings by province</h3>
-              {Object.entries(aggregates.provinceCounts).map(([name, count]) => (
+              {Object.entries(aggregates.provinceCounts).sort((left, right) => right[1] - left[1]).map(([name, count]) => (
                 <a
                   className="statRow"
                   href={`/?province=${encodeURIComponent(name)}&browse=listings#discovery`}
                   key={name}
                 >
                   <span>{name}</span>
-                  <b>{count}</b>
+                  <b>{count.toLocaleString("en-CA")}</b>
                 </a>
               ))}
             </article>
@@ -704,7 +671,7 @@ export default function DiscoveryExperience({
                   key={name}
                 >
                   <span>{name}</span>
-                  <b>{count}</b>
+                  <b>{count.toLocaleString("en-CA")}</b>
                 </a>
               ))}
             </article>
