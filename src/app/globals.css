@@ -2147,6 +2147,12 @@ footer {
 .filteredProgramList {
   min-width: 0;
 }
+.programResultsWithAds .filteredResults.nothingFound {
+  grid-template-columns: minmax(0, 1fr);
+}
+.nothingFound .noResults {
+  padding: 28px 24px;
+}
 .filteredProgramList.isScrollable {
   max-height: min(1080px, 78vh);
   overflow-y: auto;

@@ -4,7 +4,7 @@
 .block > p { margin: 0 0 16px; color: var(--muted); line-height: 1.5; }
 .places { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .places li { display: flex; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; overflow-wrap: anywhere; }
-.places li > span { font-size: 24px; }
+.places li > span { font-size: 24px; white-space: nowrap; }
 .places strong, .places small { display: block; }
 .places small { margin-top: 3px; color: var(--muted); font-size: 15px; }
 .places p { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; }

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import ProgramComparison, { type Program } from "./ProgramComparison";
 import PublicListings from "./PublicListings";
-import { distanceKm, recordCoordinates, type Coordinates } from "../lib/geo";
+import { distanceKm, recordCoordinates, withoutSurroundingDistricts, type Coordinates } from "../lib/geo";
 import { isInPlace, townForVillage } from "../lib/townNames";
 import { canonicalActivity, matchesActivity, matchesAgeGroup } from "../lib/activityCategories";
 import { programId } from "../lib/watchlist";
@@ -53,6 +53,7 @@ type GeocodeResult = Coordinates & {
   province?: string;
   region?: string;
   postalCode?: string;
+  addressType?: string;
   candidates?: GeocodeResult[];
 };
 const nearbyRadiusKm = 50;
@@ -372,7 +373,7 @@ export default function DiscoveryExperience({
         return response.json();
       })
       .then((result: GeocodeResult) => {
-        const candidates = result.candidates || [result];
+        const candidates = withoutSurroundingDistricts(result.candidates || [result], location);
         // LocalPlay's own villages are in Ontario, so "Alliston" is not mistaken for the one in Prince Edward Island.
         const expectedProvince =
           province || (townForVillage(location) ? "Ontario" : "");
@@ -731,6 +732,8 @@ export default function DiscoveryExperience({
   const organizationResultsParams = new URLSearchParams(params.toString());
   organizationResultsParams.set("browse", "listings");
   const organizationResultsHref = `/?${organizationResultsParams.toString()}#discovery`;
+  // Nothing to filter: the page then leads with nearby places instead of an empty filter panel.
+  const nothingFound = !listingBrowse && !catalogLoading && !catalogError && catalogTotal === 0 && filteredPrograms.length === 0 && !hasResultFilters;
   const awaitingDiscovery = Boolean(
     location &&
     (locationStatus === "loading" ||
@@ -787,7 +790,7 @@ export default function DiscoveryExperience({
           <strong>Location was not shared.</strong> You can still browse all results or enter a city or town above.
         </div>
       )}
-      {nearbyMode && (
+      {nearbyMode && filteredPrograms.length > 0 && (
         <div className="nearbyNotice">
           <strong>No exact matches in {location}.</strong> Showing the closest
           activities within {nearbyRadiusKm} km.
@@ -900,8 +903,8 @@ export default function DiscoveryExperience({
               />
             )}
           </div>
-          <div className="filteredResults">
-            <aside className="resultFilters">
+          <div className={nothingFound ? "filteredResults nothingFound" : "filteredResults"}>
+            {!nothingFound && <aside className="resultFilters">
               <div className="filterTitle">
                 <div>
                   <span className="kicker">REFINE RESULTS</span>
@@ -1008,7 +1011,7 @@ export default function DiscoveryExperience({
                 {filteredPrograms.length} of {visiblePrograms.length} programs
                 shown
               </small>
-            </aside>
+            </aside>}
             <div
               className={`filteredProgramList${filteredPrograms.length > 10 ? " isScrollable" : ""}`}
               tabIndex={filteredPrograms.length > 10 ? 0 : undefined}
@@ -1034,8 +1037,8 @@ export default function DiscoveryExperience({
               ) : (
                 <div className="noResults">
                   <span>🔎</span>
-                  <h3>{catalogError ? "Programs could not be loaded" : "No programs match these filters"}</h3>
-                  <p>{catalogError ? "LocalPlay could not reach the catalog. Please try again." : "Clear one or more filters to see more programs."}</p>
+                  <h3>{catalogError ? "Programs could not be loaded" : nothingFound ? "No programs match this search yet" : "No programs match these filters"}</h3>
+                  {!nothingFound && <p>{catalogError ? "LocalPlay could not reach the catalog. Please try again." : "Clear one or more filters to see more programs."}</p>}
                   {catalogError && <button type="button" onClick={() => window.location.reload()}>Try again</button>}
                   {location && (
                     <p className="coverageMessage">
@@ -1065,7 +1068,7 @@ export default function DiscoveryExperience({
           </div>
         </div>
       )}
-      {!listingBrowse && !targetProgram && searchPoint && !catalogLoading && !catalogError && catalogTotal === 0 && filteredPrograms.length === 0 && !hasResultFilters && (
+      {nothingFound && !targetProgram && searchPoint && (
         <NearbyFallback point={searchPoint} activity={activity} age={age} area={resolvedLocation || location} />
       )}
       {!awaitingDiscovery && (
