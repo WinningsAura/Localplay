@@ -2,6 +2,9 @@ import puppeteer from "puppeteer-core";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { enrichActiveNetPrograms } from "./active-net-details.mjs";
+import { stopUnlessAllowed } from "./listing-overwrite-guard.mjs";
+
+stopUnlessAllowed();
 
 const root = path.resolve(import.meta.dirname, "..");
 const dataFile = path.join(root, "data", "bwg-active-programs.json");

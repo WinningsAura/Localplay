@@ -1,4 +1,7 @@
 import { writeFile } from "node:fs/promises";
+import { stopUnlessAllowed } from "./listing-overwrite-guard.mjs";
+
+stopUnlessAllowed();
 
 const targets = await fetch("http://127.0.0.1:18800/json/list").then((response) => response.json());
 const target = targets.find((item) => item.url?.includes("apm.activecommunities.com/townofbwg/activity/search"));
