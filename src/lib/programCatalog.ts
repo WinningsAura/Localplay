@@ -49,7 +49,8 @@ function formatChecked(value?: string) {
   return Number.isNaN(date.getTime()) ? "Date not provided" : new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Toronto" }).format(date);
 }
 
-const organizerPrograms = (listings as OrganizerListing[])
+/** Listings an organizer owns and gave a program title, shown as programs. */
+export const organizerProgramsFrom = (items: OrganizerListing[]) => items
   .filter((listing) => listing.ownerEmail && listing.programTitle)
   .map<Program>((listing) => ({
     tag: `${listing.activity.toUpperCase()} · ${(listing.availability || "CHECK ORGANIZER").toUpperCase()}`,
@@ -59,6 +60,7 @@ const organizerPrograms = (listings as OrganizerListing[])
     url: listing.website, checked: formatChecked(listing.updatedAt), activity: listing.activity,
     province: listing.province, municipality: listing.municipality, phone: listing.phone,
   }));
+const organizerPrograms = organizerProgramsFrom(listings as OrganizerListing[]);
 
 const catalog: readonly Program[] = Object.freeze([
   ...organizerPrograms,
@@ -197,6 +199,8 @@ export function searchCatalog(query: CatalogSearch) {
     facets: { activities, organizers, locations, minimumCost: prices.length ? Math.floor(Math.min(...prices)) : 0, maximumCost: prices.length ? Math.ceil(Math.max(...prices)) : 0 },
   };
 }
+
+export const publishedPrograms = () => catalog;
 
 export function getProgramById(id: string) {
   return catalog.find((program) => programId(program) === id);

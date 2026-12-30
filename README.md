@@ -28,7 +28,7 @@ Existing records are never overwritten. Runtime files that a clean checkout does
 | Collection | Can change | Undo |
 |---|---|---|
 | `programs`, `listings`, `advertisements` | Add, update, delete | Yes |
-| `leads` | Update status and notes, delete | Yes |
+| `leads` | Update status, notes, phone, email and official website, delete | Yes |
 | `clicks`, `errors`, `demand` | Delete | Yes |
 | `submissions` | Update details, delete unless approved | No |
 | `subscribers`, `login-codes`, `searches` | Delete | No |
@@ -70,7 +70,17 @@ Organizer login codes are displayed only in development. A production email prov
 
 Visitors can save up to 100 programs in their browser without an account. Email alerts use passwordless email verification. Configure `RESEND_API_KEY`, `LOCALPLAY_EMAIL_FROM`, `LOCALPLAY_PUBLIC_URL`, and `LOCALPLAY_CRON_SECRET` to enable delivery.
 
-Subscriber records are stored in PostgreSQL, so email alerts require a database connection. After refreshing the catalogue, POST the complete current `WatchedProgram[]` as `{ "programs": [...], "catalogComplete": true }` to `/api/watchlist/notify` using `Authorization: Bearer <LOCALPLAY_CRON_SECRET>`. The endpoint sends a digest only when stored listing details materially changed. Omit `catalogComplete` for a partial update so absent records are not treated as removed.
+Subscriber records are stored in PostgreSQL, so email alerts require a database connection. `vercel.json` schedules a daily request to `/api/watchlist/notify`, which compares every verified watchlist with the published catalogue, live organizer listings and stored discoveries, and emails one digest per subscriber when something changed. Vercel authenticates that request with an environment variable named exactly `CRON_SECRET` (at least 16 characters); until it is set the check refuses to run. The endpoint also accepts `LOCALPLAY_CRON_SECRET`. Any posted program list is ignored.
+
+- Counts of spaces and check dates do not trigger an email. A program must be missing for about a day before it is reported as no longer listed.
+- A run sends at most 70 emails to stay inside Resend's free daily allowance. The rest wait for the next run.
+- `GET /api/admin/data?view=alerts` shows the last run and what the next one would send, without sending it.
+
+## Searches with no results
+
+When a search finds no published program, the page lists the closest places from `data/nearby-places.json` (OpenStreetMap, see `data/README.md`) and asks `/api/live-programs/<place>` to read up to six of their websites. This needs no API key or paid provider. The reader identifies itself as `LocalPlayBot`, follows `robots.txt`, reads at most four pages within nine seconds, and only visits websites from that file. What it finds is labelled as not reviewed and is not saved to the catalogue. Answers are cached for a week, or a day when nothing was found.
+
+To refresh the places, export the same tags from Overpass and run `python3 scripts/build-nearby-places.py export.json data/nearby-places.json`.
 
 ## Verified discovery providers
 

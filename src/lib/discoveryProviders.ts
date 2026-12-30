@@ -212,7 +212,7 @@ function configuredInteger(name: string, fallback: number, maximum: number) {
   return Number.isFinite(parsed) && parsed >= 1 ? Math.min(maximum, Math.floor(parsed)) : fallback;
 }
 
-function pageTitle(rawContent: string, url: string) {
+export function pageTitle(rawContent: string, url: string) {
   const heading = rawContent.match(/^#{1,2}\s+([^\n]{3,180})/m)?.[1]?.replace(/\s+/g, " ").trim();
   if (heading) return heading;
   try {
@@ -273,7 +273,7 @@ type DirectExtraction = { results: TavilyCandidate[]; contacts: { providerPhone?
 const navigationTerms = /(?:programs?|classes|activities|events?|camps?|clinics?|lessons?|courses?|register|registration|enrol|schedule|calendar|pricing|fees?|shop|products?)/i;
 const excludedNavigation = /(?:privacy|terms|policy|login|account|cart|checkout|news|blog|sponsor|donat)/i;
 
-function relevantSameOriginLinks(html: string, base: string) {
+export function relevantSameOriginLinks(html: string, base: string) {
   const origin = new URL(base).origin;
   const links: Array<{ url: string; rank: number }> = [];
   for (const match of html.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
@@ -303,7 +303,7 @@ function jsonLdText(html: string) {
   return values.join(" | ").slice(0, 8_000);
 }
 
-function pageMarkdown(html: string) {
+export function pageMarkdown(html: string) {
   const jsonLd = jsonLdText(html);
   const decodedSource = decodeHtml(html);
   const scheduleOptions = [...new Set([...decodedSource.matchAll(/(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)(?:\s+[A-Z]{1,3})?\s+\d{1,2}:\d{2}\s*(?:a\.?m\.?|p\.?m\.?)?\s*(?:[-–—]|to)\s*\d{1,2}:\d{2}\s*(?:a\.?m\.?|p\.?m\.?)?/gi)].map((match) => match[0].replace(/\s+/g, " ").trim()))].slice(0, 30);

@@ -3,6 +3,7 @@ import { markDataChangeUndone, readDataChanges, recordDataChange } from "../../.
 import { collections, documentOf, planChange, planUndo, recordsOf, withoutSecrets, type ChangePlan, type Collection, type ChangeRequest, type DataRecord } from "../../../../lib/dataChanges";
 import { durableStoreWritable, forgetCachedDocument, readDocument, updateDocument } from "../../../../lib/durableStore";
 import { requireDataApiKey } from "../../../../lib/security";
+import { previewWatchlistAlerts } from "../../../../lib/watchlistAlertRun";
 
 export const maxDuration = 60;
 
@@ -34,6 +35,7 @@ export async function GET(request: Request) {
       const providerUsage = await readDocument<unknown>("discovery-provider-usage", async () => null);
       return NextResponse.json({ counts: Object.fromEntries(counts), providerUsage }, noStore);
     }
+    if (query.get("view") === "alerts") return NextResponse.json(await previewWatchlistAlerts(), noStore);
     if (query.get("view") === "changes") {
       const entries = await readDataChanges();
       return NextResponse.json({ changes: entries.map(({ changes, ...entry }) => ({ ...entry, records: changes.length })) }, noStore);

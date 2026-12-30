@@ -8,6 +8,7 @@ import { distanceKm, recordCoordinates, type Coordinates } from "../lib/geo";
 import { isInPlace, townForVillage } from "../lib/townNames";
 import { canonicalActivity, matchesActivity, matchesAgeGroup } from "../lib/activityCategories";
 import { programId } from "../lib/watchlist";
+import NearbyFallback from "./NearbyFallback";
 import SearchResultAd from "./SearchResultAd";
 import { emitProductEvent } from "../lib/productEvents";
 
@@ -1096,6 +1097,9 @@ export default function DiscoveryExperience({
             )}
           </div>
         </div>
+      )}
+      {!listingBrowse && !targetProgram && searchPoint && !catalogLoading && !catalogError && catalogTotal === 0 && filteredPrograms.length === 0 && !hasResultFilters && (
+        <NearbyFallback point={searchPoint} activity={activity} age={age} area={resolvedLocation || location} />
       )}
       {!awaitingDiscovery && (
         <div
