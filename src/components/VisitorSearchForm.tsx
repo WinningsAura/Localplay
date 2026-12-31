@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { recordRecentSearch } from "../lib/browserHistory";
 import { emitProductEvent } from "../lib/productEvents";
+import { noteTypedSearch } from "../lib/searchEntry";
 
 type Suggestion = { value: string; label: string };
 
@@ -124,7 +125,10 @@ export default function VisitorSearchForm() {
       method="get"
       onSubmit={(event) => {
         const data = new FormData(event.currentTarget);
-        recordRecentSearch(String(data.get("activity") || ""), String(data.get("location") || ""));
+        const activity = String(data.get("activity") || "");
+        const location = String(data.get("location") || "");
+        noteTypedSearch(activity, location);
+        recordRecentSearch(activity, location);
         emitProductEvent("search_submitted", { surface: "hero" });
       }}
     >

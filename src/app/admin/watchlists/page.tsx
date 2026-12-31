@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import AdminNavigation from "../../../components/AdminNavigation";
+import { countEntries, entryOf, searchEntryLabels, type SearchEntryKind, type SearchEntryLabel } from "../../../lib/searchEntry";
 import { describeVisitorLocation, type VisitorLocationSource } from "../../../lib/visitorLocation";
 
 type Stats = {
@@ -43,6 +44,7 @@ type Stats = {
     province: string;
     userLocation: string;
     locationSource: VisitorLocationSource;
+    entry?: SearchEntryKind;
   }[];
   enrichmentQueue: {
     id: string;
@@ -148,6 +150,9 @@ export default function AdminWatchlists() {
     providers: 1,
     pending: 1,
   });
+  const [entryFilter, setEntryFilter] = useState<SearchEntryLabel | "all">("all");
+  const entryCounts = countEntries(stats?.inputSearches ?? []);
+  const shownSearches = (stats?.inputSearches ?? []).filter((search) => entryFilter === "all" || entryOf(search) === entryFilter);
   const setPage = (key: PageKey) => (page: number) =>
     setPages((current) => ({ ...current, [key]: page }));
 
@@ -230,7 +235,7 @@ export default function AdminWatchlists() {
               </a>
               <a href="#search-inputs">
                 <strong>{stats.totalInputSearches}</strong>
-                <span>Searches entered</span>
+                <span>Searches recorded</span>
               </a>
               <a href="#location-enrichment">
                 <strong>{stats.pendingEnrichments}</strong>
@@ -419,16 +424,36 @@ export default function AdminWatchlists() {
               <div className="analyticsPanelHead">
                 <div>
                   <span className="kicker">SEARCH REQUIREMENTS</span>
-                  <h2>Entered searches</h2>
+                  <h2>Recorded searches</h2>
                 </div>
                 <small>{stats.inputSearches.length} records</small>
               </div>
-              {stats.inputSearches.length ? (
+              <div className="entryFilter" role="group" aria-label="Show searches by how they began">
+                {(["all", "typed", "link", "robot", "unknown"] as const).map((kind) => (
+                  <button
+                    type="button"
+                    key={kind}
+                    aria-pressed={entryFilter === kind}
+                    onClick={() => {
+                      setEntryFilter(kind);
+                      setPage("searchInputs")(1);
+                    }}
+                  >
+                    {kind === "all" ? "All" : searchEntryLabels[kind]}{" "}
+                    <strong>{kind === "all" ? stats.inputSearches.length : entryCounts[kind]}</strong>
+                  </button>
+                ))}
+              </div>
+              <p className="entryNote">
+                Only a typed search came from the search box. Some robots look like ordinary browsers and appear under Opened a link. Unknown searches were saved before labels were added.
+              </p>
+              {shownSearches.length ? (
                 <div className="demandTableWrap">
                   <table className="demandTable">
                     <thead>
                       <tr>
                         <th>Entered</th>
+                        <th>Type</th>
                         <th>Activity</th>
                         <th>Location input</th>
                         <th>User location</th>
@@ -437,7 +462,7 @@ export default function AdminWatchlists() {
                       </tr>
                     </thead>
                     <tbody>
-                      {pageItems(stats.inputSearches, pages.searchInputs).map(
+                      {pageItems(shownSearches, pages.searchInputs).map(
                         (search) => (
                           <tr key={search.id}>
                             <td>
@@ -447,6 +472,7 @@ export default function AdminWatchlists() {
                                 )}
                               </strong>
                             </td>
+                            <td>{searchEntryLabels[entryOf(search)]}</td>
                             <td>{search.activity || "Any"}</td>
                             <td>{search.locationInput || "Not entered"}</td>
                             <td>
@@ -463,12 +489,12 @@ export default function AdminWatchlists() {
                 </div>
               ) : (
                 <div className="analyticsEmpty">
-                  No search inputs recorded yet.
+                  {stats.inputSearches.length ? "No searches of this type yet." : "No search inputs recorded yet."}
                 </div>
               )}
               <Pagination
                 page={pages.searchInputs}
-                total={stats.inputSearches.length}
+                total={shownSearches.length}
                 onChange={setPage("searchInputs")}
               />
             </section>

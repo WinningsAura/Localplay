@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { readDocument, updateDocument } from "./durableStore";
+import type { SearchEntryKind } from "./searchEntry";
 import type { VisitorLocationSource } from "./visitorLocation";
 
-export type SearchEntry = { id: string; searchedAt: string; activity: string; locationInput: string; age: string; programType: string; province: string; userLocation: string; locationSource: VisitorLocationSource };
+export type SearchEntry = { id: string; searchedAt: string; activity: string; locationInput: string; age: string; programType: string; province: string; userLocation: string; locationSource: VisitorLocationSource; entry?: SearchEntryKind };
 const file = path.join(process.cwd(), "data", "search-analytics.json");
 async function bundled(): Promise<SearchEntry[]> { try { return JSON.parse(await readFile(file, "utf8")); } catch { return []; } }
 
