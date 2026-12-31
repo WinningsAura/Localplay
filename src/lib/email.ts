@@ -3,7 +3,7 @@ export class EmailDeliveryError extends Error {
   constructor() { super("We couldn’t send the email right now. Please try again later."); }
 }
 
-type EmailMessage = { to: string; subject: string; html: string };
+type EmailMessage = { to: string; subject: string; html: string; text?: string };
 
 export async function sendEmail(message: EmailMessage, idempotencyKey?: string) {
   const apiKey = process.env.RESEND_API_KEY;
@@ -25,8 +25,3 @@ export async function sendEmail(message: EmailMessage, idempotencyKey?: string) 
     throw new EmailDeliveryError();
   }
 }
-
-export function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
-}
-

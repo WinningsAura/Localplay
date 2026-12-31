@@ -4,7 +4,8 @@ import { randomUUID } from "node:crypto";
 import type { Program } from "../components/ProgramComparison";
 import { readDiscoveredPrograms } from "./discoveredProgramStore";
 import { forgetCachedDocument, readDocument, updateDocument } from "./durableStore";
-import { escapeHtml, sendEmail } from "./email";
+import { sendEmail } from "./email";
+import { watchlistAlertEmail } from "./emailTemplates";
 import { readListings } from "./listingStore";
 import { organizerProgramsFrom, publishedPrograms } from "./programCatalog";
 import { withOfficialTown } from "./townNames";
@@ -25,26 +26,6 @@ async function currentCatalog() {
   const [listings, discovered] = await Promise.all([readListings(), readDiscoveredPrograms()]);
   // Organizers edit their listings live, so those come first. Search discoveries fill in what is not published.
   return alertCatalog(organizerProgramsFrom(listings), publishedPrograms(), (discovered as unknown as Program[]).map(withOfficialTown));
-}
-
-const headline: Record<ProgramAlert["kind"], string> = {
-  changed: "",
-  "session-gone": "The session you saved is no longer listed. Other sessions of this program are.",
-  removed: "This program is no longer listed on LocalPlay.",
-};
-
-export function alertEmail(alerts: ProgramAlert[], baseUrl: string, unsubscribeUrl: string) {
-  const rows = alerts.map(({ program, kind, changes }) => {
-    const lines = changes.map((change) => change.label === "Registration page"
-      ? "<li>Registration page: the link has changed</li>"
-      : `<li>${escapeHtml(change.label)}: <s>${escapeHtml(change.before)}</s> → <strong>${escapeHtml(change.after)}</strong></li>`).join("");
-    return `<div style="margin:0 0 24px"><p style="margin:0"><strong>${escapeHtml(program.title)}</strong><br>${escapeHtml(program.org)}</p>${headline[kind] ? `<p style="margin:8px 0">${headline[kind]}</p>` : `<ul style="margin:8px 0">${lines}</ul>`}<p style="margin:0"><a href="${escapeHtml(program.url)}">Official page</a></p></div>`;
-  }).join("");
-  const count = `${alerts.length} saved program${alerts.length === 1 ? "" : "s"}`;
-  return {
-    subject: `Update to ${count} on LocalPlay`,
-    html: `<p>Something changed for ${count} on your LocalPlay watchlist:</p>${rows}<p>Listings can be out of date. Please confirm on the official page before you register or travel.</p><p style="font-size:13px;color:#555">You are receiving this from LocalPlay because you turned on watchlist emails.<br><a href="${escapeHtml(`${baseUrl}/watchlist`)}">Manage watchlist</a> · <a href="${escapeHtml(`${baseUrl}/contact`)}">Contact us</a> · <a href="${escapeHtml(unsubscribeUrl)}">Unsubscribe</a></p>`,
-  };
 }
 
 /** What the next run would send, without sending or saving anything and without email addresses. */
@@ -89,7 +70,7 @@ export async function runWatchlistAlerts(baseUrl: string): Promise<AlertRun> {
     const unsubscribeUrl = `${baseUrl}/api/watchlist/unsubscribe?id=${encodeURIComponent(item.id)}&token=${encodeURIComponent(unsubscribeToken(item.id))}`;
     try {
       // The same alert sent twice, such as by two runs at once, is delivered only once.
-      await sendEmail({ to: item.email, ...alertEmail(item.alerts, baseUrl, unsubscribeUrl) }, `watchlist-${item.alertId}`);
+      await sendEmail({ to: item.email, ...watchlistAlertEmail(item.alerts, baseUrl, unsubscribeUrl) }, `watchlist-${item.alertId}`);
       sent.set(item.id, item.alertId); run.sent += 1;
     } catch { run.failed += 1; }
     if (index < due.length - 1) await new Promise((resolve) => setTimeout(resolve, 550));
