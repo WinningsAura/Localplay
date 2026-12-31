@@ -64,7 +64,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        town: [Newmarket, Penetanguishene, Clearview, Essa, New Tecumseth, Springwater, Tiny, Tay, Severn, Wasaga Beach]
+        town: [Penetanguishene, Clearview, Essa, New Tecumseth, Springwater, Tiny, Tay, Severn, Wasaga Beach]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

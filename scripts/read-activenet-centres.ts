@@ -14,11 +14,17 @@ const perPage = 20;
 const pauseMs = 700;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-type Item = { id: number | string; name: string };
+type Item = { id: number | string; name: string; ages?: string; days_of_week?: string; time_range?: string; date_range_start?: string; date_range_end?: string; location?: { label?: string } };
+type Price = { free?: boolean; estimate_price?: string; prices?: { details?: { price: string; description?: string }[] }[] };
 type Detail = { space_status?: string; category?: string; sub_category?: string; catalog_description?: string; other_info?: { sessions?: number }; centers?: { name: string; address1?: string; latitude?: number; longitude?: number }[] };
 
-/** Logs are public, so only the fields LocalPlay uses are printed, without emails or phone numbers. */
+/** The readings are public, so they hold only the fields LocalPlay uses, without emails or phone numbers. */
 const withoutContacts = (text = "") => text.replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[email]").replace(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, "[phone]");
+const publishedItem = ({ id, name, ages, days_of_week, time_range, date_range_start, date_range_end, location }: Item) => ({ id, name: withoutContacts(name), ages, days_of_week, time_range, date_range_start, date_range_end, location: { label: location?.label } });
+const publishedPrice = (price: Price) => ({
+  free: price?.free, estimate_price: withoutContacts(price?.estimate_price),
+  prices: (price?.prices || []).map((group) => ({ details: (group.details || []).map((line) => ({ price: line.price, description: withoutContacts(line.description) })) })),
+});
 const published = (detail: Detail) => ({
   space_status: detail.space_status, category: detail.category, sub_category: detail.sub_category,
   catalog_description: withoutContacts(detail.catalog_description), other_info: { sessions: detail.other_info?.sessions },
@@ -65,7 +71,7 @@ async function main() {
       try {
         const detail = (await call(`activity/detail/${id}?`)).body.detail;
         const price = (await call(`activity/detail/estimateprice/${id}?`)).body.estimateprice;
-        console.log(`ACTIVITY ${JSON.stringify({ id, centre: centre.desc, item, detail: published(detail), price })}`);
+        console.log(`ACTIVITY ${JSON.stringify({ id, centre: centre.desc, item: publishedItem(item), detail: published(detail), price: publishedPrice(price) })}`);
       } catch (error) { failed += 1; console.log(`FAILED ${id}: ${String(error).split("\n")[0]}`); }
     }
   }

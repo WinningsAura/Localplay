@@ -45,6 +45,12 @@ test("a timetable window or a start that has passed is not a change", () => {
   assert.deepEqual(counts([from("January 11, 2027")], [from("January 18, 2027")]), [0, 1, 0, 0, 0]);
 });
 
+test("the far end of a year-round booking may move", () => {
+  const until = (date: string) => program({ time: `Wednesday · 9:30 AM · Starts January 6, 2027 · ends ${date}` });
+  assert.deepEqual(counts([until("December 29, 2027")], [until("January 5, 2028")]), [0, 0, 0, 0, 0]);
+  assert.deepEqual(counts([until("March 3, 2027")], [until("March 10, 2027")]), [0, 1, 0, 0, 0]);
+});
+
 test("holds back a reading that lost many programs or prices", () => {
   const many = Array.from({ length: 20 }, (_, index) => program({ title: `Class ${index}`, url: "" }));
   const held = (after: ListedProgram[]) => reasonToHold(compareTown(many, after, today), many, after);

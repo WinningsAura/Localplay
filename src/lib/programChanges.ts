@@ -12,7 +12,7 @@ export const activeNetSites: Record<string, { town: string; shards: number }> = 
   cityoforillia: { town: "Orillia", shards: 2 },
   barrie: { town: "Barrie", shards: 6 },
 };
-export const otherTowns = ["Newmarket", "Penetanguishene", "Clearview", "Essa", "New Tecumseth", "Springwater", "Tiny", "Tay", "Severn", "Wasaga Beach"];
+export const otherTowns = ["Penetanguishene", "Clearview", "Essa", "New Tecumseth", "Springwater", "Tiny", "Tay", "Severn", "Wasaga Beach"];
 
 const datePattern = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\b/g;
 /** Turns "January 4, 2027" into "2027-01-04", so dates can be compared as text. */
@@ -33,7 +33,10 @@ export function sameTime(before: string, after: string, today: string) {
     return { slots, first: dates[0] || "", last: dates[dates.length - 1] || "" };
   };
   const [old, fresh] = [parts(before), parts(after)];
-  return old.slots === fresh.slots && old.last === fresh.last && (old.first === fresh.first || (old.first !== "" && old.first <= today));
+  // LocalPlay lists ice times one year ahead, so that far end moves with the calendar.
+  const yearAhead = new Date(Date.parse(today) + 340 * 86_400_000).toISOString().slice(0, 10);
+  const sameEnd = old.last === fresh.last || (old.last > yearAhead && fresh.last > yearAhead);
+  return old.slots === fresh.slots && sameEnd && (old.first === fresh.first || (old.first !== "" && old.first <= today));
 }
 
 export function hasFinished(program: Pick<ListedProgram, "time">, today: string) {
@@ -116,20 +119,20 @@ export function changeReport<T extends ListedProgram>(reports: TownReport<T>[], 
   if (attention.length) lines.push("### Needs a look", "", ...attention.map((report) => `- **${report.town}:** ${report.held ? `${report.held} Its current programs were kept.` : report.reading === "unread" ? "Could not be read in full. Its current programs were kept." : `A few entries could not be read. ${report.kept} missing ${report.kept === 1 ? "program was" : "programs were"} kept.`}`), "");
   lines.push("| Town | Now | After | New | Changed | Finished | No longer listed | Spaces changed |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
   for (const { town, held, kept, changes } of reports) lines.push(changes && !held ? `| ${town} | ${changes.before} | ${changes.after + kept} | ${changes.added.length} | ${changes.changed.length} | ${changes.finished.length} | ${changes.removed.length} | ${changes.spaces} |` : `| ${town} | kept as is | | | | | | |`);
-  lines.push("", "Oro-Medonte and Midland are copied by hand and are not checked here. Collingwood and Ramara need a sign-in.", "");
+  lines.push("", "Newmarket, Oro-Medonte and Midland are not checked here. Collingwood and Ramara need a sign-in.", "");
   let size = lines.join("\n").length;
   let left = 0;
   const add = (line: string) => { if (size + line.length + 1 > limit - 200) { left += 1; return; } size += line.length + 1; lines.push(line); };
-  for (const { town, held, changes } of reports) {
-    if (!changes || held) continue;
-    const sections: [string, string[]][] = [
-      ["Changed", changes.changed.map(({ before, after, fields }) => `- ${quote(after.title)}: ${fields.map((field) => `${field} ${quote(before[field])} → ${quote(after[field])}`).join("; ")}`)],
-      ["No longer listed", changes.removed.map((program) => `- ${quote(program.title)} ${quote(program.time)}`)],
-      ["New", changes.added.map((program) => `- ${quote(program.title)} ${quote(program.time)} ${quote(program.price)}`)],
-      ["Finished", changes.finished.map((program) => `- ${quote(program.title)}`)],
-    ];
-    if (sections.some(([, items]) => items.length)) add(`\n### ${town}`);
-    for (const [name, items] of sections) if (items.length) { add(`\n**${name}**\n`); items.forEach(add); }
+  const sections: [string, (changes: TownChanges<T>) => string[]][] = [
+    ["Changed", (changes) => changes.changed.map(({ before, after, fields }) => `- ${quote(after.title)}: ${fields.map((field) => `${field} ${quote(before[field])} → ${quote(after[field])}`).join("; ")}`)],
+    ["No longer listed", (changes) => changes.removed.map((program) => `- ${quote(program.title)} ${quote(program.time)}`)],
+    ["New", (changes) => changes.added.map((program) => `- ${quote(program.title)} ${quote(program.time)} ${quote(program.price)}`)],
+    ["Finished", (changes) => changes.finished.map((program) => `- ${quote(program.title)}`)],
+  ];
+  for (const [name, list] of sections) for (const { town, held, changes } of reports) {
+    const items = changes && !held ? list(changes) : [];
+    if (items.length) add(`\n### ${name}: ${town}\n`);
+    items.forEach(add);
   }
   if (left) lines.push("", `${left} more lines did not fit.`);
   return `${lines.join("\n")}\n`;
