@@ -183,3 +183,16 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
   .sticker, .heroMessage { animation: none; }
   .quickPicks a, .activity, .activityIcon, .popularCard { transition: none; }
 }
+
+/* Add to home screen */
+.installApp { display: flex; align-items: center; gap: 22px; margin-block: 40px 28px; padding: 24px 28px; border: var(--ink-line); border-radius: 28px; background: #ffde6b; }
+.installApp img { flex: none; }
+.installApp h2 { margin: 0 0 4px; font: 700 28px/1.15 var(--font-display); }
+.installApp p { margin: 0; color: #26334a; font-size: 18px; line-height: 1.45; }
+.installApp button { flex: none; min-height: 54px; margin-left: auto; padding: 0 26px; border-radius: 17px; background: var(--blue); color: #fff; font: 600 19px var(--font-display); }
+@media (max-width: 760px) {
+  .installApp { flex-wrap: wrap; gap: 14px; padding: 20px; }
+  .installApp img { width: 60px; height: 60px; }
+  .installApp > div { flex: 1 1 200px; }
+  .installApp button { width: 100%; margin: 0; }
+}

@@ -14,6 +14,7 @@ const sections: { title: string; questions: { question: string; answer: ReactNod
       { question: "Does it cost anything to use?", answer: <p>No. Searching, comparing, saving programs and getting email alerts are free. Any program fee is set by the organizer and paid to them, not to LocalPlay.</p> },
       { question: "Can I register for a program on LocalPlay?", answer: <p>No. Use the link on the listing to go to the organizer&rsquo;s official page, and register there.</p> },
       { question: "Which places do you cover?", answer: <p>You can search anywhere in Canada, but most of our listings are in Ontario. Some towns have many programs and others have only a few so far.</p> },
+      { question: "Is there a LocalPlay app?", answer: <p>You can add this website to your phone and open it like an app. On an iPhone or iPad, tap your browser&rsquo;s <strong>Share</strong> button, then <strong>Add to Home Screen</strong>. On Android, open the browser menu and tap <strong>Add to Home screen</strong> or <strong>Install app</strong>. It is free. On an iPhone, programs you saved in the browser may not appear in the added version, so save them again there.</p> },
       { question: "What if nothing appears for my town?", answer: <p>We show places nearby, such as clubs, arenas and studios, and check some of their websites for programs. We have not reviewed those results, so confirm them with the place. You can also try a broader activity or a nearby town. If you know a program we are missing, <Link href="/contact">tell us</Link>.</p> },
     ],
   },

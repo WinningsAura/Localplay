@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import InstallApp from "../components/InstallApp";
 import HeroMessages from "../components/HeroMessages";
 import DiscoveryExperience from "../components/DiscoveryExperience";
 import AdBanner from "../components/AdBanner";
@@ -176,6 +177,8 @@ export default function Home() {
       </section>
 
       <AdBanner slot="home-before-organizers" />
+
+      <InstallApp />
 
       <section className="organizer shell" id="organizers">
         <div>

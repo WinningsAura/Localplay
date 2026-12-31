@@ -11,12 +11,14 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "LocalPlay — Find activities near you", template: "%s — LocalPlay" },
   description: "Discover local sports, fitness, martial arts, classes and recreation for every age.",
+  appleWebApp: { capable: true, title: "LocalPlay", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
