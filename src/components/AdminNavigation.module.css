@@ -60,7 +60,7 @@
 .group h2 {
   margin: 0 0 5px 8px;
   color: #778198;
-  font: 800 9px/1.2 "Manrope", sans-serif;
+  font: 800 9px/1.2 var(--font-display);
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -256,14 +256,14 @@
 
   .drawerHeader span {
     color: #6d7890;
-    font: 800 9px "Manrope", sans-serif;
+    font: 800 9px var(--font-display);
     letter-spacing: 0.11em;
   }
 
   .drawerHeader strong {
     margin-top: 4px;
     color: #17233b;
-    font: 800 21px "Manrope", sans-serif;
+    font: 800 21px var(--font-display);
   }
 
   .drawerHeader button {
