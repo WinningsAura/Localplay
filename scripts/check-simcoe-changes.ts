@@ -62,7 +62,12 @@ async function main() {
     reports.push({ town, reading, held, kept: kept.length, changes });
   }
   const news = reports.some(hasNews);
-  const result = news ? after : before;
+  // Towns stay in their current order, so the saved difference shows only real changes.
+  const result = (news ? after : before).map((programs, index) => {
+    const order = [...new Set(before[index].map((program) => program.municipality))];
+    const place = (program: ListedProgram) => order.includes(program.municipality) ? order.indexOf(program.municipality) : order.length;
+    return [...programs].sort((first, second) => place(first) - place(second));
+  });
   await mkdir(output, { recursive: true });
   for (const [index, file] of files.entries()) {
     await writeFile(file, `${JSON.stringify(result[index], null, 2)}\n`);

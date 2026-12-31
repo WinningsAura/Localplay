@@ -5,14 +5,14 @@ export type ProgramChange<T> = { before: T; after: T; fields: ChangedField[] };
 export type TownChanges<T> = { before: number; after: number; added: T[]; removed: T[]; finished: T[]; changed: ProgramChange<T>[]; spaces: number };
 export type Reading = "complete" | "partial" | "unread";
 
-/** What the "Read Simcoe programs" workflow reads. A test keeps the two in step. */
+/** What the "Check Simcoe programs" workflow reads. A test keeps the two in step. */
 export const activeNetSites: Record<string, { town: string; shards: number }> = {
   townofbwg: { town: "Bradford West Gwillimbury", shards: 1 },
   activeinnisfil: { town: "Innisfil", shards: 1 },
   cityoforillia: { town: "Orillia", shards: 2 },
   barrie: { town: "Barrie", shards: 6 },
 };
-export const otherTowns = ["Penetanguishene", "Clearview", "Essa", "New Tecumseth", "Springwater", "Tiny", "Tay", "Severn", "Wasaga Beach"];
+export const otherTowns = ["Newmarket", "Penetanguishene", "Clearview", "Essa", "New Tecumseth", "Springwater", "Tiny", "Tay", "Severn", "Wasaga Beach"];
 
 const datePattern = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}\b/g;
 /** Turns "January 4, 2027" into "2027-01-04", so dates can be compared as text. */
