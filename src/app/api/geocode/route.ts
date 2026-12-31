@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withoutSurroundingAreas } from "../../../lib/placeCandidates";
 import { clientKey, rateLimit } from "../../../lib/security";
 
 type NominatimResult = { lat: string; lon: string; display_name: string; category?: string; type?: string; addresstype?: string; importance?: number; address?: { city?: string; town?: string; village?: string; hamlet?: string; suburb?: string; neighbourhood?: string; municipality?: string; county?: string; state?: string; postcode?: string; country_code?: string } };
@@ -49,8 +50,9 @@ export async function GET(request: Request) {
       province: provinceName(item.address?.state), region: item.address?.county || "", postalCode: item.address?.postcode || "",
       category: item.category || "", type: item.type || "", addressType: item.addresstype || "", importance: Number(item.importance) || 0,
     });
-    const candidates = [...new Map(matches.map((item) => { const value = candidate(item); return [`${value.municipality.toLowerCase()}|${value.province.toLowerCase()}|${value.region.toLowerCase()}`, value]; })).values()];
-    return NextResponse.json({ ...candidate(match), candidates });
+    const found = [...new Map(matches.map((item) => { const value = candidate(item); return [`${value.municipality.toLowerCase()}|${value.province.toLowerCase()}|${value.region.toLowerCase()}`, value]; })).values()];
+    const candidates = query ? withoutSurroundingAreas(found, query) : found;
+    return NextResponse.json({ ...(query ? candidates[0] : candidate(match)), candidates });
   } catch {
     return NextResponse.json({ error: "Location search is temporarily unavailable." }, { status: 503 });
   }
