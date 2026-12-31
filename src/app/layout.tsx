@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import VisitorCounter from "../components/VisitorCounter";
 import { siteUrl } from "../lib/site";
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a className="skipLink" href="#main-content">Skip to main content</a>
         <div id="main-content" tabIndex={-1}>{children}</div>
+        <VisitorCounter />
       </body>
     </html>
   );
