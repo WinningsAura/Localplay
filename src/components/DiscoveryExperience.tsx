@@ -11,6 +11,7 @@ import { programId } from "../lib/watchlist";
 import NearbyFallback from "./NearbyFallback";
 import SearchResultAd from "./SearchResultAd";
 import { emitProductEvent } from "../lib/productEvents";
+import { takeTypedSearch } from "../lib/searchEntry";
 
 type CatalogAggregates = {
   programCount: number;
@@ -162,6 +163,7 @@ export default function DiscoveryExperience({
   const searchFormSubmitted =
     params.has("activity") || params.has("location") || params.has("age");
   const trackedSearches = useRef(new Set<string>());
+  const typedSearch = useRef<boolean | null>(null);
 
   useEffect(() => {
     if (!active || window.location.hash !== "#discovery") return;
@@ -206,6 +208,7 @@ export default function DiscoveryExperience({
 
   useEffect(() => {
     if (!searchFormSubmitted) return;
+    typedSearch.current ??= takeTypedSearch(params.get("activity") || "", params.get("location") || "");
     if (location && locationStatus !== "ready") return;
     // Where the visitor is, not the place they typed. Only the town is sent, and only when they
     // shared it. Otherwise the server uses the approximate city of their internet connection.
@@ -228,9 +231,12 @@ export default function DiscoveryExperience({
         province: resolvedProvince,
         age,
         sharedLocation,
+        typed: typedSearch.current,
+        automated: navigator.webdriver === true,
       }),
     }).catch(() => undefined);
   }, [
+    params,
     searchFormSubmitted,
     activity,
     location,

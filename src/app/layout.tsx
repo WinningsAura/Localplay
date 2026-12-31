@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fredoka, Nunito } from "next/font/google";
 import "./globals.css";
 import "./home.css";
+import VisitorCounter from "../components/VisitorCounter";
 import { siteUrl } from "../lib/site";
 
 const fredoka = Fredoka({ subsets: ["latin", "latin-ext"], variable: "--font-fredoka", display: "swap" });
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a className="skipLink" href="#main-content">Skip to main content</a>
         <div id="main-content" tabIndex={-1}>{children}</div>
+        <VisitorCounter />
       </body>
     </html>
   );

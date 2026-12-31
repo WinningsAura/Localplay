@@ -11,12 +11,14 @@ export default function PrivacyPage() {
       <article className="legalPage shell">
       <span className="kicker">PRIVACY</span>
       <h1>Privacy notice</h1>
-      <p>Last updated December 28, 2026</p>
+      <p>Last updated December 30, 2026</p>
       <h2>Outbound-link analytics</h2>
       <p>When you select an organizer, program, registration, or advertisement link, LocalPlay counts that outbound click. We use these aggregate counts to understand which listings are useful and to report interest to organizers.</p>
       <p>The outbound-click counter stores the destination URL and domain, link category, LocalPlay listing or advertisement identifier, label, total click count, and the first and most recent click times. It does not intentionally store an IP address, name, email address, account identifier, device identifier, or cookie identifier, and it does not monitor what you do after you leave LocalPlay.</p>
       <h2>Search analytics</h2>
-      <p>When you search, LocalPlay may record the activity, place, and age group you entered, the time, and the general area you searched from, so we can see where programs are needed. The area is the approximate city of your internet connection, or your town if you choose <strong>Use my current location</strong>. If you are in Quebec, we do not estimate your city, and record your town only if you choose to share it. We do not store your IP address, street address, or coordinates with a search. Search records are deleted after 12 months.</p>
+      <p>When you search, LocalPlay may record the activity, place, and age group you entered, the time, whether you typed the search or opened a link, whether the visit looks automated, and the general area you searched from, so we can see where programs are needed. The area is the approximate city of your internet connection, or your town if you choose <strong>Use my current location</strong>. If you are in Quebec, we do not estimate your city, and record your town only if you choose to share it. We do not store your IP address, street address, or coordinates with a search. Search records are deleted after 12 months.</p>
+      <h2>Visitor counts</h2>
+      <p>We use Vercel Web Analytics to count visits. It records the page you opened, the site that sent you here, your approximate location, and your type of browser and device. It does not use cookies. We remove your search terms from the page address before it is sent, and we do not count admin or organizer pages. This counter stays off if your internet connection appears to be in Quebec.</p>
       <h2>Services that help run LocalPlay</h2>
       <p>To find a place on the map, LocalPlay sends the place you type, or your coordinates if you choose <strong>Use my current location</strong>, to the OpenStreetMap search service. The site is hosted by Vercel, which handles your IP address to deliver pages and estimate your approximate city. Saved records are kept in a hosted database, and emails you ask for are sent through Resend. These providers may process information outside Canada.</p>
       <h2>Recent activity in this browser</h2>

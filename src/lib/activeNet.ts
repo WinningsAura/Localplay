@@ -75,7 +75,12 @@ function mergeSlots(slots: string[]) {
     const key = hours.join(" · ");
     byHours.set(key, new Set([...(byHours.get(key) || []), ...dayNames.split(", ")]));
   }
-  return [...byHours].map(([hours, names]) => [[...names].sort((a, b) => weekOrder.indexOf(a) - weekOrder.indexOf(b)).join(", "), hours].filter(Boolean).join(" · "));
+  const startOf = (hours: string) => { const [, hour, minute, half] = hours.match(/^(\d+)(?::(\d+))? ?([AP]M)/i) || []; return hour ? (Number(hour) % 12) * 60 + Number(minute || 0) + (/p/i.test(half) ? 720 : 0) : 0; };
+  // Booking sites list slots in a changing order, so they are put in week order here.
+  return [...byHours]
+    .map(([hours, names]) => ({ hours, days: [...names].sort((a, b) => weekOrder.indexOf(a) - weekOrder.indexOf(b)) }))
+    .sort((a, b) => weekOrder.indexOf(a.days[0]) - weekOrder.indexOf(b.days[0]) || startOf(a.hours) - startOf(b.hours) || a.hours.localeCompare(b.hours))
+    .map(({ hours, days: names }) => [names.join(", "), hours].filter(Boolean).join(" · "));
 }
 
 /** Keeps a long timetable readable, while still naming every day so the weekday filter finds it. */

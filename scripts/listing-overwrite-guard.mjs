@@ -1,5 +1,5 @@
 /**
- * The town files are now built by scripts/build-simcoe-programs.ts from the "Read Simcoe programs"
+ * The town files are now built by scripts/build-simcoe-programs.ts from the "Check Simcoe programs"
  * workflow. The older refresh scripts write less complete versions of the same files, so they stop
  * here unless they run in GitHub Actions, where the result is discarded, or are explicitly allowed.
  */

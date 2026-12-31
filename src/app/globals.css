@@ -2502,6 +2502,29 @@ footer {
 .analyticsPanelHead > small {
   color: var(--muted);
 }
+.entryFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
+}
+.entryFilter button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #c3ccd9;
+  border-radius: 8px;
+  color: var(--ink);
+  background: #fff;
+}
+.entryFilter button[aria-pressed="true"] {
+  border-color: var(--ink);
+  color: #fff;
+  background: var(--ink);
+}
+.entryNote {
+  max-width: 75ch;
+  color: var(--muted);
+}
 .watchRankList > div,
 .recentWatchList > div {
   display: flex;
