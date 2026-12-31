@@ -1,6 +1,6 @@
 .form { display: grid; gap: 18px; margin-top: 28px; }
 .form label { display: grid; gap: 6px; font-weight: 700; }
-.form input, .form select, .form textarea { width: 100%; padding: 12px 14px; border: 1px solid #b9c2d3; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-weight: 400; font-size: 16px; }
+.form input, .form select, .form textarea { width: 100%; padding: 12px 14px; border: 1px solid #b9c2d3; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-weight: 400; font-size: 17px; }
 .form textarea { resize: vertical; }
 .form :is(input, select, textarea):focus-visible { outline: 3px solid #1f4fd8; outline-offset: 1px; }
 .form button { justify-self: start; min-height: 48px; padding: 0 24px; border: 0; border-radius: 10px; background: #1f4fd8; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }

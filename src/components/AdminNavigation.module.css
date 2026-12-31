@@ -31,7 +31,7 @@
   background: linear-gradient(135deg, #1842c9, #6f4bd8);
   color: #fff;
   box-shadow: 0 5px 13px rgb(68 59 197 / 17%);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 800;
   letter-spacing: 1.4px;
 }
@@ -60,7 +60,7 @@
 .group h2 {
   margin: 0 0 5px 8px;
   color: #778198;
-  font: 800 9px/1.2 "Manrope", sans-serif;
+  font: 800 14px/1.2 var(--font-sans);
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -90,7 +90,7 @@
   border-radius: 8px;
   background: #edf1ff;
   color: #1842c9;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 900;
 }
 
@@ -107,14 +107,14 @@
 }
 
 .destination strong {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.25;
 }
 
 .destination small {
   margin-top: 1px;
   color: #818a9c;
-  font-size: 8px;
+  font-size: 14px;
   line-height: 1.25;
 }
 
@@ -154,7 +154,7 @@
   border-radius: 10px;
   background: #fff;
   color: #1842c9;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -256,14 +256,14 @@
 
   .drawerHeader span {
     color: #6d7890;
-    font: 800 9px "Manrope", sans-serif;
+    font: 800 14px var(--font-sans);
     letter-spacing: 0.11em;
   }
 
   .drawerHeader strong {
     margin-top: 4px;
     color: #17233b;
-    font: 800 21px "Manrope", sans-serif;
+    font: 800 21px var(--font-sans);
   }
 
   .drawerHeader button {
@@ -309,11 +309,11 @@
   }
 
   .destination strong {
-    font-size: 12px;
+    font-size: 14px;
   }
 
   .destination small {
-    font-size: 9px;
+    font-size: 14px;
   }
 
   .mobileViewSite {
@@ -336,7 +336,7 @@
 
   .badge {
     padding: 6px 7px;
-    font-size: 9px;
+    font-size: 14px;
   }
 
   .menuToggle {
@@ -364,11 +364,11 @@
   }
 
   .destination strong {
-    font-size: 13px;
+    font-size: 15px;
   }
 
   .destination small {
-    font-size: 10px;
+    font-size: 14px;
   }
 }
 
