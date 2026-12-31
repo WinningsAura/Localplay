@@ -9,6 +9,7 @@ import { bwgMunicipalPrograms } from "../data/bwgMunicipalPrograms";
 import { newmarketPrograms } from "../data/newmarketPrograms";
 import type { Program } from "../components/ProgramComparison";
 import { canonicalActivity, matchesActivity, matchesAgeGroup } from "./activityCategories";
+import { matchesAgeBand } from "./ageFilter";
 import { distanceKm, recordCoordinates, type Coordinates } from "./geo";
 import { isInPlace, withOfficialTown } from "./townNames";
 import { programId } from "./watchlist";
@@ -79,7 +80,6 @@ export type CatalogAggregates = {
   provinceCount: number;
   activityCounts: Record<string, number>;
   provinceCounts: Record<string, number>;
-  ageCounts: Record<string, number>;
 };
 
 export function getCatalogAggregates(): CatalogAggregates {
@@ -98,18 +98,13 @@ export function getCatalogAggregates(): CatalogAggregates {
     provinceCount: Object.keys(provinceCounts).length,
     activityCounts,
     provinceCounts,
-    ageCounts: {
-      Children: catalog.filter((program) => matchesAgeGroup(program.age, "Children")).length,
-      Youth: catalog.filter((program) => matchesAgeGroup(program.age, "Youth")).length,
-      "Multiple ages": catalog.filter((program) => matchesAgeGroup(program.age, "Multiple ages")).length,
-    },
   };
 }
 
 export type CatalogSearch = {
   activity?: string; location?: string; province?: string; age?: string; browse?: string;
   program?: string; resultActivity?: string; resultLocation?: string; organizer?: string;
-  cost?: string; weekDay?: string; sessions?: string; free?: string;
+  cost?: string; weekDay?: string; ageBand?: string; sessions?: string; free?: string;
   latitude?: number; longitude?: number; page?: number; pageSize?: number;
 };
 
@@ -173,6 +168,7 @@ export function searchCatalog(query: CatalogSearch) {
     if (query.resultActivity && canonicalActivity(program.activity) !== query.resultActivity) return false;
     if (query.resultLocation && locationKey(program) !== query.resultLocation) return false;
     if (query.organizer && program.org !== query.organizer) return false;
+    if (query.ageBand && !matchesAgeBand(program.age, query.ageBand)) return false;
     const price = numericPrice(program.price);
     if (query.free === "1" && price !== 0) return false;
     if (query.cost && (price === null || price > Number(query.cost))) return false;

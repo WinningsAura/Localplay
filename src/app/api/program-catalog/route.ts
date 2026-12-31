@@ -20,6 +20,7 @@ export async function GET(request: Request) {
     resultLocation: params.get("resultLocation") || undefined,
     organizer: params.get("organizer") || undefined,
     cost: params.get("cost") || undefined,
+    ageBand: params.get("ageBand") || undefined,
     weekDay: params.get("weekDay") || undefined,
     sessions: params.get("sessions") || undefined,
     free: params.get("free") || undefined,
