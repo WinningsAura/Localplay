@@ -9,6 +9,7 @@ import { bwgMunicipalPrograms } from "../data/bwgMunicipalPrograms";
 import { newmarketPrograms } from "../data/newmarketPrograms";
 import type { Program } from "../components/ProgramComparison";
 import { canonicalActivity, matchesActivity, matchesAgeGroup } from "./activityCategories";
+import { matchesAgeBand, seniorsFirst } from "./ageFilter";
 import { distanceKm, recordCoordinates, type Coordinates } from "./geo";
 import { isInPlace, withOfficialTown } from "./townNames";
 import { programId } from "./watchlist";
@@ -79,7 +80,6 @@ export type CatalogAggregates = {
   provinceCount: number;
   activityCounts: Record<string, number>;
   provinceCounts: Record<string, number>;
-  ageCounts: Record<string, number>;
 };
 
 export function getCatalogAggregates(): CatalogAggregates {
@@ -98,18 +98,13 @@ export function getCatalogAggregates(): CatalogAggregates {
     provinceCount: Object.keys(provinceCounts).length,
     activityCounts,
     provinceCounts,
-    ageCounts: {
-      Children: catalog.filter((program) => matchesAgeGroup(program.age, "Children")).length,
-      Youth: catalog.filter((program) => matchesAgeGroup(program.age, "Youth")).length,
-      "Multiple ages": catalog.filter((program) => matchesAgeGroup(program.age, "Multiple ages")).length,
-    },
   };
 }
 
 export type CatalogSearch = {
   activity?: string; location?: string; province?: string; age?: string; browse?: string;
   program?: string; resultActivity?: string; resultLocation?: string; organizer?: string;
-  cost?: string; weekDay?: string; sessions?: string; free?: string;
+  cost?: string; weekDay?: string; ageBand?: string; sessions?: string; free?: string;
   latitude?: number; longitude?: number; page?: number; pageSize?: number;
 };
 
@@ -169,10 +164,11 @@ export function searchCatalog(query: CatalogSearch) {
   const organizers = [...new Set(base.map((program) => program.org.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en-CA"));
   const locations = [...new Map(base.filter((program) => program.municipality.trim()).map((program) => [locationKey(program), { key: locationKey(program), label: [program.municipality.trim(), program.province.trim()].filter(Boolean).join(", ") }])).values()].sort((a, b) => a.label.localeCompare(b.label, "en-CA"));
   const prices = base.map((program) => numericPrice(program.price)).filter((price): price is number => price !== null);
-  const filtered = base.filter((program) => {
+  const filtered = seniorsFirst(base.filter((program) => {
     if (query.resultActivity && canonicalActivity(program.activity) !== query.resultActivity) return false;
     if (query.resultLocation && locationKey(program) !== query.resultLocation) return false;
     if (query.organizer && program.org !== query.organizer) return false;
+    if (query.ageBand && !matchesAgeBand(program.age, query.ageBand)) return false;
     const price = numericPrice(program.price);
     if (query.free === "1" && price !== 0) return false;
     if (query.cost && (price === null || price > Number(query.cost))) return false;
@@ -183,7 +179,7 @@ export function searchCatalog(query: CatalogSearch) {
     if (query.sessions === "3+" && (count === null || count < 3)) return false;
     if (query.sessions === "not-listed" && count !== null) return false;
     return true;
-  });
+  }), query.ageBand || "");
   const pageSize = Math.min(maximumPageSize, Math.max(1, Math.floor(query.pageSize || defaultPageSize)));
   const page = Math.max(1, Math.floor(query.page || 1));
   const start = (page - 1) * pageSize;
