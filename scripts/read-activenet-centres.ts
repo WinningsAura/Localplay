@@ -15,6 +15,15 @@ const pauseMs = 700;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 type Item = { id: number | string; name: string };
+type Detail = { space_status?: string; category?: string; sub_category?: string; catalog_description?: string; other_info?: { sessions?: number }; centers?: { name: string; address1?: string; latitude?: number; longitude?: number }[] };
+
+/** Logs are public, so only the fields LocalPlay uses are printed, without emails or phone numbers. */
+const withoutContacts = (text = "") => text.replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[email]").replace(/(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, "[phone]");
+const published = (detail: Detail) => ({
+  space_status: detail.space_status, category: detail.category, sub_category: detail.sub_category,
+  catalog_description: withoutContacts(detail.catalog_description), other_info: { sessions: detail.other_info?.sessions },
+  centers: detail.centers?.map(({ name, address1, latitude, longitude }) => ({ name, address1, latitude, longitude })),
+});
 
 async function main() {
   if (!/^[a-z0-9]+$/i.test(site)) throw new Error("Set LOCALPLAY_ACTIVENET_SITE.");
@@ -23,6 +32,10 @@ async function main() {
   if (!(shard >= 1 && shard <= shards)) throw new Error("LOCALPLAY_ACTIVENET_SHARD looks like 2/6.");
   await page.goto(`https://anc.ca.apm.activecommunities.com/${site}/activity/search?onlineSiteId=0&activity_select_param=2&viewMode=list`, { waitUntil: "load", timeout: 45_000 });
   const call = async (path: string, body?: unknown, pageNumber = 1) => {
+    try { return await request(path, body, pageNumber); }
+    catch { await wait(5_000); return request(path, body, pageNumber); }
+  };
+  const request = async (path: string, body: unknown, pageNumber: number) => {
     await wait(pauseMs);
     return page.evaluate(async ({ url, body, pageNumber }) => {
       const response = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json", page_info: JSON.stringify({ order_by: "Name", page_number: pageNumber, total_records_per_page: 20 }) }, body: JSON.stringify(body) } : undefined);
@@ -52,7 +65,7 @@ async function main() {
       try {
         const detail = (await call(`activity/detail/${id}?`)).body.detail;
         const price = (await call(`activity/detail/estimateprice/${id}?`)).body.estimateprice;
-        console.log(`ACTIVITY ${JSON.stringify({ id, centre: centre.desc, item, detail, price })}`);
+        console.log(`ACTIVITY ${JSON.stringify({ id, centre: centre.desc, item, detail: published(detail), price })}`);
       } catch (error) { failed += 1; console.log(`FAILED ${id}: ${String(error).split("\n")[0]}`); }
     }
   }

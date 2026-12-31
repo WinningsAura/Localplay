@@ -92,7 +92,7 @@ The reusable municipality enrichment rules—including metric definitions, sourc
 
 ## Automatic listing refresh
 
-`npm run refresh:listings` is paused. It writes older, less complete versions of `data/bwg-active-programs.json` and `data/simcoe-programs.json`, so it now stops before reading or changing anything, and a unit test fails if its output is ever committed. Those files are built by `scripts/build-simcoe-programs.ts` from the logs of the "Read Simcoe programs" workflow. Set `LOCALPLAY_ALLOW_LISTING_OVERWRITE=1` only to run the old refresh on purpose.
+`npm run refresh:listings` is paused. It writes older, less complete versions of `data/bwg-active-programs.json` and `data/simcoe-programs.json`, so it now stops before reading or changing anything, and a unit test fails if its output is ever committed. Those files are built by `scripts/build-simcoe-programs.ts` from the readings of the "Check Simcoe programs" workflow. That workflow runs twice a day, compares the towns' public booking sites with these files, and lists the differences in one GitHub issue. The proposed files wait on the `program-updates` branch; nothing changes on the site until they are merged. A town that cannot be read, or that suddenly loses many programs or prices, keeps its current programs. Set `LOCALPLAY_ALLOW_LISTING_OVERWRITE=1` only to run the old refresh on purpose.
 
 On the local Windows host, the `LocalPlay Listings 3AM ET` and `LocalPlay Listings 3PM ET` scheduled tasks run `scripts/run-listing-refresh.cmd`. The paused refresh ends at once and the enrichment steps after it still run. The host needs this version of the project for the pause to apply.
 

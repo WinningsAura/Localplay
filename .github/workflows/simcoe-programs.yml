@@ -1,16 +1,22 @@
-name: Read Simcoe programs
+name: Check Simcoe programs
 
-# Reads the public booking sites of Simcoe towns and prints what they publish. It has no secrets
-# and saves nothing: scripts/build-simcoe-programs.ts turns the logs into data/simcoe-programs.json.
+# Twice a day, reads the public booking sites of Simcoe towns and compares them with what LocalPlay
+# shows. Nothing goes live from here: the proposed files wait on the program-updates branch, and
+# one issue lists what would change. The jobs that read websites cannot write to the repository.
 on:
+  schedule:
+    # 6:17 AM and 4:17 PM Eastern in winter, one hour later in summer.
+    - cron: "17 11,21 * * *"
   workflow_dispatch:
+  push:
+    branches: [claude/magical-franklin-u6g55u]
 
 permissions:
   contents: read
 
 concurrency:
   group: simcoe-programs
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   activenet:
@@ -20,16 +26,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { site: townofbwg, shard: 1/1 }
-          - { site: activeinnisfil, shard: 1/1 }
-          - { site: cityoforillia, shard: 1/2 }
-          - { site: cityoforillia, shard: 2/2 }
-          - { site: barrie, shard: 1/6 }
-          - { site: barrie, shard: 2/6 }
-          - { site: barrie, shard: 3/6 }
-          - { site: barrie, shard: 4/6 }
-          - { site: barrie, shard: 5/6 }
-          - { site: barrie, shard: 6/6 }
+          - { site: townofbwg, part: 1, parts: 1 }
+          - { site: activeinnisfil, part: 1, parts: 1 }
+          - { site: cityoforillia, part: 1, parts: 2 }
+          - { site: cityoforillia, part: 2, parts: 2 }
+          - { site: barrie, part: 1, parts: 6 }
+          - { site: barrie, part: 2, parts: 6 }
+          - { site: barrie, part: 3, parts: 6 }
+          - { site: barrie, part: 4, parts: 6 }
+          - { site: barrie, part: 5, parts: 6 }
+          - { site: barrie, part: 6, parts: 6 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -38,10 +44,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx tsx scripts/read-activenet-centres.ts
+      - name: Read the booking site
+        # A town that cannot be read keeps its current programs, and the report says so.
+        continue-on-error: true
         env:
           LOCALPLAY_ACTIVENET_SITE: ${{ matrix.site }}
-          LOCALPLAY_ACTIVENET_SHARD: ${{ matrix.shard }}
+          LOCALPLAY_ACTIVENET_SHARD: ${{ matrix.part }}/${{ matrix.parts }}
+        run: |
+          mkdir -p readings
+          npx tsx scripts/read-activenet-centres.ts > "readings/activenet-${{ matrix.site }}-${{ matrix.part }}.log"
+      - run: grep -hvE '^(ACTIVITY|PROGRAM) ' readings/*.log || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reading-${{ matrix.site }}-${{ matrix.part }}
+          path: readings
+          retention-days: 7
 
   other-towns:
     runs-on: ubuntu-latest
@@ -57,12 +74,82 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: node scripts/refresh-simcoe-programs.mjs
+      - name: Read the booking site
+        id: read
+        continue-on-error: true
+        run: node scripts/refresh-simcoe-programs.mjs
         env:
           LOCALPLAY_MUNICIPALITY: ${{ matrix.town }}
           LOCALPLAY_CHROME_PATH: /usr/bin/google-chrome
-      - name: Print the town's programs
+      - name: Save the town's programs
+        id: save
         env:
           TOWN: ${{ matrix.town }}
+          READ: ${{ steps.read.outcome }}
         run: |
-          node -e 'const all = JSON.parse(require("fs").readFileSync("data/simcoe-programs.json")); for (const program of all) if (program.municipality === process.env.TOWN) console.log("PROGRAM " + JSON.stringify(program));'
+          mkdir -p readings
+          file="town-${TOWN// /-}"
+          echo "name=$file" >> "$GITHUB_OUTPUT"
+          if [ "$READ" = success ]; then
+            node -e 'const all = JSON.parse(require("fs").readFileSync("data/simcoe-programs.json")); for (const program of all) if (program.municipality === process.env.TOWN) console.log("PROGRAM " + JSON.stringify(program));' > "readings/$file.log"
+          else
+            echo "Could not be read." > "readings/$file.log"
+          fi
+          grep -c '^PROGRAM ' "readings/$file.log" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reading-${{ steps.save.outputs.name }}
+          path: readings
+          retention-days: 7
+
+  compare:
+    needs: [activenet, other-towns]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      news: ${{ steps.compare.outputs.news }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: reading-*
+          path: readings
+          merge-multiple: true
+      - id: compare
+        run: |
+          npx tsx scripts/check-simcoe-changes.ts readings proposal
+          echo "news=$(cat proposal/news.txt)" >> "$GITHUB_OUTPUT"
+          cat proposal/report.md
+          cat proposal/report.md >> "$GITHUB_STEP_SUMMARY"
+      - run: npx tsx --test src/lib/townFiles.test.ts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proposal
+          path: proposal
+          retention-days: 14
+
+  propose:
+    needs: compare
+    # Only the scheduled copy on main may write, and only the two town files and the issue.
+    if: ${{ !cancelled() && needs.compare.result == 'success' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with:
+          name: proposal
+          path: ${{ runner.temp }}/proposal
+      - run: bash scripts/propose-program-updates.sh "$RUNNER_TEMP/proposal"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEWS: ${{ needs.compare.outputs.news }}
