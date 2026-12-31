@@ -1,0 +1,29 @@
+name: Replay
+on:
+  push:
+    branches: [claude/magical-franklin-u6g55u]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: cp -r data /tmp/original && node scripts/refresh-simcoe-programs.mjs
+        env: { LOCALPLAY_MUNICIPALITY: Newmarket, LOCALPLAY_CHROME_PATH: /usr/bin/google-chrome }
+      - uses: actions/download-artifact@v4
+        with: { pattern: reading-*, path: readings, merge-multiple: true, run-id: 52884866976, github-token: "${{ github.token }}" }
+      - run: |
+          node -e 'for (const p of JSON.parse(require("fs").readFileSync("data/simcoe-programs.json"))) if (p.municipality === "Newmarket") console.log("PROGRAM " + JSON.stringify(p));' > readings/town-Newmarket.log
+          cp /tmp/original/*.json data/
+          npx tsx scripts/check-simcoe-changes.ts readings proposal
+          echo REPORT-START; cat proposal/report.md; echo REPORT-END
+          npx tsx scripts/check-simcoe-changes.ts readings again
+          echo SECOND-START; head -30 again/report.md; echo SECOND-END
+          grep -hE '^(CENTRE|SUMMARY|NOT FOUND|FAILED)' readings/*.log
+          grep -hoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' readings/*.log | wc -l

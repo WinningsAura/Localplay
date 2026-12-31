@@ -8,8 +8,6 @@ on:
     # 6:17 AM and 4:17 PM Eastern in winter, one hour later in summer.
     - cron: "17 11,21 * * *"
   workflow_dispatch:
-  push:
-    branches: [claude/magical-franklin-u6g55u]
 
 permissions:
   contents: read

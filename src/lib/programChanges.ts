@@ -19,16 +19,28 @@ const datePattern = /\b(?:January|February|March|April|May|June|July|August|Sept
 const isoDate = (value: string) => new Date(`${value} 12:00 UTC`).toISOString().slice(0, 10);
 const plain = (value = "") => value.toLowerCase().replace(/\s+/g, " ").trim();
 
-/** Leaves out what moves by itself: the window a timetable was seen for, and a start that has passed. */
-export function steadyTime(time: string, today: string) {
-  return plain(time.replace(/(?: · )?Timetable seen for .*$/, "")
-    .replace(/\b(Dates from|Starts) ([A-Z][a-z]+ \d{1,2}, \d{4})/g, (whole, label, date) => isoDate(date) < today ? "started" : `${label} ${date}`));
+const lastDate = (time: string) => (time.match(datePattern) || []).map(isoDate).sort().pop() || "";
+
+/**
+ * Leaves out what moves by itself: the window a timetable was seen for, the order of the days, and
+ * the first date once it has passed, because booking sites then show the next class instead.
+ */
+export function sameTime(before: string, after: string, today: string) {
+  const parts = (time: string) => {
+    const steady = time.replace(/(?: · )?Timetable seen for .*$/, "");
+    const slots = plain(steady.split(/(?: · |^)(?:Dates from|Starts) [A-Z][a-z]+ \d{1,2}, \d{4}/)[0]).split(" | ").sort().join(" | ");
+    const dates = (steady.match(datePattern) || []).map(isoDate).sort();
+    return { slots, first: dates[0] || "", last: dates[dates.length - 1] || "" };
+  };
+  const [old, fresh] = [parts(before), parts(after)];
+  return old.slots === fresh.slots && old.last === fresh.last && (old.first === fresh.first || (old.first !== "" && old.first <= today));
 }
 
 export function hasFinished(program: Pick<ListedProgram, "time">, today: string) {
   if (/Timetable seen for/.test(program.time)) return false;
-  const dates = (program.time.match(datePattern) || []).map(isoDate).sort();
-  return dates.length > 0 && dates[dates.length - 1] < today;
+  const last = lastDate(program.time);
+  // A class whose last session was earlier today is already gone from the booking site.
+  return last !== "" && last <= today;
 }
 
 /** The booking number, when the link has one. Search links and catalogue pages are shared by many programs. */
@@ -37,9 +49,10 @@ function bookingId(url: string) {
 }
 
 export function compareTown<T extends ListedProgram>(before: T[], after: T[], today: string): TownChanges<T> {
-  const same = (field: ChangedField, first: T, second: T) => field === "time" ? steadyTime(first.time, today) === steadyTime(second.time, today) : plain(first[field]) === plain(second[field]);
+  const same = (field: ChangedField, first: T, second: T) => field === "time" ? sameTime(first.time, second.time, today) : plain(first[field]) === plain(second[field]);
   const base = (program: T) => [program.org, program.title, program.place].map(plain).join("|");
-  const time = (program: T) => steadyTime(program.time, today);
+  const hours = (program: T) => plain(program.time.split(/ · (?:Dates from|Starts|Timetable seen)/)[0]).split(" | ").sort().join(" | ");
+  const time = (program: T) => `${hours(program)}|${lastDate(program.time.replace(/Timetable seen for .*$/, ""))}`;
   // From the surest match to the loosest, so a class that only changed its price is not "removed and added".
   const keys: ((program: T) => string)[] = [
     (program) => [base(program), plain(program.age), time(program), plain(program.price)].join("|"),

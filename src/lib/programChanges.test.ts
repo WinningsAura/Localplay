@@ -40,6 +40,8 @@ test("a timetable window or a start that has passed is not a change", () => {
   assert.deepEqual(counts([seen("January 4, 2027")], [seen("January 11, 2027 to January 18, 2027")]), [0, 0, 0, 0, 0]);
   const from = (date: string) => program({ time: `Monday · 6:00 PM · Dates from ${date} to March 8, 2027` });
   assert.deepEqual(counts([from("January 2, 2027")], [from("January 9, 2027")]), [0, 0, 0, 0, 0]);
+  assert.deepEqual(counts([from("January 2, 2027")], [program({ time: "Monday · 6:00 PM · Starts January 11, 2027 · ends March 8, 2027" })]), [0, 0, 0, 0, 0]);
+  assert.deepEqual(counts([program({ time: "Monday · 6:00 PM | Friday · 8:00 PM" })], [program({ time: "Friday · 8:00 PM | Monday · 6:00 PM" })]), [0, 0, 0, 0, 0]);
   assert.deepEqual(counts([from("January 11, 2027")], [from("January 18, 2027")]), [0, 1, 0, 0, 0]);
 });
 
