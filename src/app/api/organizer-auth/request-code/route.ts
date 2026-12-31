@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import { NextResponse } from "next/server";
-import { escapeHtml, sendEmail } from "../../../../lib/email";
+import { sendEmail } from "../../../../lib/email";
+import { organizerCodeEmail } from "../../../../lib/emailTemplates";
 import { readListings } from "../../../../lib/listingStore";
 import { hashLoginCode } from "../../../../lib/organizerAuth";
 import { updateOrganizerCodes } from "../../../../lib/organizerCodeStore";
@@ -24,7 +25,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Organizer sign-in is temporarily read-only while storage is unavailable." }, { status: 503 });
   }
   try {
-    await sendEmail({ to: email, subject: "Your LocalPlay organizer sign-in code", html: `<p>Your LocalPlay sign-in code is:</p><p style="font-size:24px;font-weight:700;letter-spacing:4px">${escapeHtml(code)}</p><p>This code expires in 10 minutes.</p>` });
+    await sendEmail({ to: email, ...organizerCodeEmail(code, process.env.LOCALPLAY_PUBLIC_URL || new URL(request.url).origin) });
   } catch {
     await updateOrganizerCodes((codes) => { delete codes[email]; return codes; });
     return NextResponse.json({ error: "Unable to send the sign-in email. Try again later." }, { status: 503 });
