@@ -8,6 +8,7 @@ import { distanceKm, recordCoordinates, type Coordinates } from "../lib/geo";
 import { isInPlace, townForVillage } from "../lib/townNames";
 import { canonicalActivity, matchesActivity, matchesAgeGroup } from "../lib/activityCategories";
 import { programId } from "../lib/watchlist";
+import { ageBands, matchesAgeBand, seniorsFirst } from "../lib/ageFilter";
 import NearbyFallback from "./NearbyFallback";
 import SearchResultAd from "./SearchResultAd";
 import { emitProductEvent } from "../lib/productEvents";
@@ -19,7 +20,6 @@ type CatalogAggregates = {
   provinceCount: number;
   activityCounts: Record<string, number>;
   provinceCounts: Record<string, number>;
-  ageCounts: Record<string, number>;
 };
 
 type CatalogFacets = {
@@ -135,6 +135,7 @@ export default function DiscoveryExperience({
   const [resultOrganizer, setResultOrganizer] = useState("");
   const [cost, setCost] = useState("");
   const [weekDay, setWeekDay] = useState("");
+  const [ageBand, setAgeBand] = useState("");
   const [sessions, setSessions] = useState("");
   const [onlinePrograms, setOnlinePrograms] = useState<Program[]>([]);
   const [discoveryStatus, setDiscoveryStatus] = useState<
@@ -268,6 +269,7 @@ export default function DiscoveryExperience({
       ["resultLocation", resultLocation],
       ["organizer", resultOrganizer],
       ["cost", cost],
+      ["ageBand", ageBand],
       ["weekDay", weekDay],
       ["sessions", sessions],
     ]) if (value) query.set(key, value);
@@ -278,7 +280,7 @@ export default function DiscoveryExperience({
     }
     query.set("pageSize", "50");
     return query;
-  }, [activity, resolvedLocation, resolvedProvince, age, browse, targetProgram, resultActivity, resultLocation, resultOrganizer, cost, weekDay, sessions, searchPoint, deviceLocation]);
+  }, [activity, resolvedLocation, resolvedProvince, age, browse, targetProgram, resultActivity, resultLocation, resultOrganizer, cost, ageBand, weekDay, sessions, searchPoint, deviceLocation]);
 
   useEffect(() => {
     if (!active || browse === "listings") {
@@ -484,6 +486,7 @@ export default function DiscoveryExperience({
     setResultOrganizer("");
     setCost("");
     setWeekDay("");
+    setAgeBand("");
     setSessions("");
   }, [activity, location, province]);
 
@@ -701,19 +704,6 @@ export default function DiscoveryExperience({
                 </a>
               ))}
             </article>
-            <article>
-              <h3>Programs by age</h3>
-              {Object.entries(aggregates.ageCounts).map(([name, count]) => (
-                <a
-                  className="statRow"
-                  href={`/?age=${encodeURIComponent(name)}#discovery`}
-                  key={name}
-                >
-                  <span>{name}</span>
-                  <b>{count}</b>
-                </a>
-              ))}
-            </article>
           </div>
           <p className="honestStats">
             Live totals based on currently published LocalPlay records. Coverage
@@ -732,7 +722,7 @@ export default function DiscoveryExperience({
     .filter((price): price is number => price !== null);
   const minimumCost = catalogFacets.minimumCost || (listedPrices.length ? Math.floor(Math.min(...listedPrices)) : 0);
   const maximumCost = catalogFacets.maximumCost || (listedPrices.length ? Math.ceil(Math.max(...listedPrices)) : 0);
-  const filteredPrograms = visiblePrograms.filter((program) => {
+  const filteredPrograms = seniorsFirst(visiblePrograms.filter((program) => {
     if (
       resultActivity &&
       canonicalActivity(program.activity) !== resultActivity
@@ -740,6 +730,7 @@ export default function DiscoveryExperience({
       return false;
     if (resultLocation && locationKey(program) !== resultLocation) return false;
     if (resultOrganizer && program.org !== resultOrganizer) return false;
+    if (!matchesAgeBand(program.age, ageBand)) return false;
     const price = numericPrice(program.price);
     if (cost && (price === null || price > Number(cost))) return false;
     if (
@@ -753,12 +744,13 @@ export default function DiscoveryExperience({
     if (sessions === "3+" && (count === null || count < 3)) return false;
     if (sessions === "not-listed" && count !== null) return false;
     return true;
-  });
+  }), ageBand);
   const hasResultFilters = Boolean(
     resultActivity ||
     resultLocation ||
     resultOrganizer ||
     cost ||
+    ageBand ||
     weekDay ||
     sessions,
   );
@@ -955,6 +947,7 @@ export default function DiscoveryExperience({
                       setResultOrganizer("");
                       setCost("");
                       setWeekDay("");
+                      setAgeBand("");
                       setSessions("");
                     }}
                   >
@@ -971,6 +964,20 @@ export default function DiscoveryExperience({
                   <option value="">All activities</option>
                   {resultActivities.map((name) => (
                     <option key={name}>{name}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span>Age</span>
+                <select
+                  value={ageBand}
+                  onChange={(event) => setAgeBand(event.target.value)}
+                >
+                  <option value="">Any age</option>
+                  {ageBands.map((band) => (
+                    <option value={band.value} key={band.value}>
+                      {band.label}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -1060,7 +1067,7 @@ export default function DiscoveryExperience({
               {filteredPrograms.length > 0 ? (
                 <>
                   <ProgramComparison
-                    key={`${resultActivity}-${resultLocation}-${resultOrganizer}-${cost}-${weekDay}-${sessions}`}
+                    key={`${resultActivity}-${resultLocation}-${resultOrganizer}-${cost}-${ageBand}-${weekDay}-${sessions}`}
                     programs={filteredPrograms}
                   />
                   {catalogHasMore && (
