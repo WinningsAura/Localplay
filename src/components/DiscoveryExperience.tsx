@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import ProgramComparison, { type Program } from "./ProgramComparison";
 import PublicListings from "./PublicListings";
-import { ageBands, matchesAgeBand } from "../lib/ageFilter";
+import { ageBands, matchesAgeBand, seniorsFirst } from "../lib/ageFilter";
 import { distanceKm, recordCoordinates, withoutSurroundingDistricts, type Coordinates } from "../lib/geo";
 import { isInPlace, townForVillage } from "../lib/townNames";
 import { canonicalActivity, matchesActivity, matchesAgeGroup } from "../lib/activityCategories";
@@ -690,7 +690,7 @@ export default function DiscoveryExperience({
     .filter((price): price is number => price !== null);
   const minimumCost = catalogFacets.minimumCost || (listedPrices.length ? Math.floor(Math.min(...listedPrices)) : 0);
   const maximumCost = catalogFacets.maximumCost || (listedPrices.length ? Math.ceil(Math.max(...listedPrices)) : 0);
-  const filteredPrograms = visiblePrograms.filter((program) => {
+  const filteredPrograms = seniorsFirst(visiblePrograms.filter((program) => {
     if (
       resultActivity &&
       canonicalActivity(program.activity) !== resultActivity
@@ -712,7 +712,7 @@ export default function DiscoveryExperience({
     if (sessions === "3+" && (count === null || count < 3)) return false;
     if (sessions === "not-listed" && count !== null) return false;
     return true;
-  });
+  }), ageBand);
   const hasResultFilters = Boolean(
     resultActivity ||
     resultLocation ||

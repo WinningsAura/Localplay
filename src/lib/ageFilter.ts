@@ -1,14 +1,11 @@
-/** Choices in the results page's Age filter. A program can fit several of them. */
-export const ageBands = [
-  { value: "preschool", label: "Babies and preschool (0–4)" },
-  { value: "children", label: "Children (5–12)" },
-  { value: "teens", label: "Teens (13–17)" },
-  { value: "adults", label: "Adults (18+)" },
-  { value: "seniors", label: "Older adults only (50+)" },
+/** Choices in the results page's Age filter: each year up to 17, then adults and seniors. */
+export const ageBands: { value: string; label: string }[] = [
+  { value: "0", label: "Under 1" },
+  ...Array.from({ length: 17 }, (_, index) => ({ value: `${index + 1}`, label: index ? `${index + 1} years` : "1 year" })),
+  { value: "adults", label: "Adults 18+" },
+  { value: "seniors", label: "Senior citizens" },
   { value: "not-listed", label: "Age not listed" },
-] as const;
-
-const years: Record<string, [number, number]> = { preschool: [0, 4], children: [5, 12], teens: [13, 17] };
+];
 
 const people: [RegExp, [number, number]][] = [
   [/\b(?:preschool(?:ers?)?|toddlers?|bab(?:y|ies)|infants?)\b/, [0, 4]],
@@ -56,6 +53,7 @@ export function ageLimits(value: string, referenceYear = new Date().getFullYear(
   return [Math.min(...named.map(([youngest]) => youngest)), Math.max(...named.map(([, oldest]) => oldest))];
 }
 
+/** True when someone of the chosen age can join. */
 export function matchesAgeBand(value: string, band: string) {
   if (!band) return true;
   const limits = ageLimits(value);
@@ -64,8 +62,18 @@ export function matchesAgeBand(value: string, band: string) {
   const [youngest, oldest] = limits;
   // "Ages 3–19" is a children's program, so an adult program must accept people in their twenties.
   if (band === "adults") return oldest >= 20;
-  if (band === "seniors") return youngest >= 50;
-  const wanted = years[band];
-  // Someone is 4 until they turn 5, so "24–59 months" and "Ages 4–5" both suit a 4-year-old.
-  return Boolean(wanted) && youngest < wanted[1] + 1 && oldest >= wanted[0];
+  // Seniors can also join anything open to every adult.
+  if (band === "seniors") return forSeniors(value) || oldest >= 65;
+  const age = Number(band);
+  // Someone is 5 until they turn 6, so "Ages 5½–8" suits some 5-year-olds.
+  return Number.isInteger(age) && youngest < age + 1 && oldest >= age;
+}
+
+const forSeniors = (value: string) => (ageLimits(value)?.[0] ?? 0) >= 50;
+
+/** With "Senior citizens" chosen, programs made for seniors come before those open to all adults. */
+export function seniorsFirst<T extends { age: string; exactLocationMatch?: boolean }>(programs: T[], band: string) {
+  if (band !== "seniors") return programs;
+  const rank = (program: T) => (program.exactLocationMatch ? 0 : 2) + (forSeniors(program.age) ? 0 : 1);
+  return [...programs].sort((left, right) => rank(left) - rank(right));
 }
