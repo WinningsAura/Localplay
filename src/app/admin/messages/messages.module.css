@@ -2,7 +2,7 @@
 .list li { padding: 18px 20px; border: 1px solid #d9deea; border-left: 4px solid #1f4fd8; border-radius: 12px; background: #fff; }
 .list .done { border-left-color: #b9c2d3; }
 .list p { margin: 0 0 8px; }
-.meta { color: #4d5870; font-size: 14px; }
+.meta { color: #4d5870; font-size: 16px; }
 .sender, .message { overflow-wrap: anywhere; }
 .message { white-space: pre-wrap; }
 .actions { display: flex; gap: 10px; margin-top: 12px; }

@@ -19,7 +19,7 @@
   gap: 10px;
   color: var(--ink);
   font-size: 20px;
-  letter-spacing: -.5px;
+  letter-spacing: -0.3px;
 }
 .brand > span {
   display: grid;
@@ -47,7 +47,7 @@
   padding: 0 14px;
   border-radius: 999px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
 }
 .desktopNav a:hover,
@@ -65,7 +65,7 @@
   border-radius: 999px;
   color: #fff;
   background: var(--blue);
-  font-size: 11px;
+  font-size: 14px;
 }
 .mobileNav { display: none; }
 @media (max-width: 760px) {
@@ -98,7 +98,7 @@
     gap: 2px;
     border-radius: 13px;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 750;
   }
   .mobileNav a[aria-current="page"] {
@@ -118,7 +118,7 @@
     border-radius: 999px;
     color: #fff;
     background: var(--coral);
-    font-size: 10px;
+    font-size: 14px;
   }
   :global(body) { padding-bottom: 80px; }
 }
