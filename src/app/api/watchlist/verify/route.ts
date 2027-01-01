@@ -1,13 +1,27 @@
-import { NextResponse } from "next/server";
-import { subscriberByVerification, token, tokenHash, updateSubscribers } from "../../../../lib/watchlistStore";
+import { NextRequest, NextResponse } from "next/server";
+import { clientKey, rateLimit, requireSameOrigin } from "../../../../lib/security";
+import { confirmSubscriber, subscriberByVerification, token, updateSubscribers, watchlistCookie, watchlistCookieOptions } from "../../../../lib/watchlistStore";
 
-export async function GET(request: Request) {
-  const url = new URL(request.url);
-  const raw = url.searchParams.get("token") || "";
-  const session = token(); let verified = false;
-  await updateSubscribers((items) => { const subscriber = subscriberByVerification(items, raw); if (!subscriber || !subscriber.verificationExpiresAt || new Date(subscriber.verificationExpiresAt) < new Date()) return items; subscriber.verifiedAt = new Date().toISOString(); subscriber.watchlist = subscriber.pendingWatchlist || subscriber.watchlist; subscriber.sessionHash = tokenHash(session); delete subscriber.pendingWatchlist; delete subscriber.verificationHash; delete subscriber.verificationExpiresAt; verified = true; return items; });
-  if (!verified) return NextResponse.redirect(new URL("/watchlist?error=invalid-link", url));
-  const response = NextResponse.redirect(new URL("/watchlist?verified=1", url));
-  response.cookies.set("localplay_watchlist", session, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 365 });
+/** Mail scanners open links, so opening one only leads to a page with a button. */
+export function GET(request: NextRequest) {
+  return NextResponse.redirect(new URL(`/watchlist/confirm?token=${encodeURIComponent(request.nextUrl.searchParams.get("token") || "")}`, request.url));
+}
+
+export async function POST(request: NextRequest) {
+  const originError = requireSameOrigin(request); if (originError) return originError;
+  const limited = rateLimit(`watchlist-verify:${clientKey(request)}`, 20, 15 * 60_000); if (limited) return limited;
+  const body = await request.json().catch(() => null);
+  const raw = typeof body?.token === "string" ? body.token.slice(0, 200) : "";
+  const session = token(); let confirmed = false;
+  try {
+    await updateSubscribers((items) => {
+      const subscriber = raw ? subscriberByVerification(items, raw) : undefined;
+      if (subscriber?.verificationExpiresAt && new Date(subscriber.verificationExpiresAt) >= new Date()) { confirmSubscriber(subscriber, session); confirmed = true; }
+      return items;
+    });
+  } catch { return NextResponse.json({ error: "We couldn’t confirm this right now. Please try again in a few minutes." }, { status: 503 }); }
+  if (!confirmed) return NextResponse.json({ error: "This link has expired or was already used. Enter your email on the watchlist page to get a new one." }, { status: 400 });
+  const response = NextResponse.json({ ok: true });
+  response.cookies.set(watchlistCookie, session, watchlistCookieOptions);
   return response;
 }

@@ -29,7 +29,7 @@ function age(value: string) {
   return open ? `Ages ${open[1]}+` : "See source for age details";
 }
 
-function availability(status = "") {
+export function availability(status = "") {
   if (/full|wait/i.test(status)) return "Waitlist / full";
   if (/closed/i.test(status)) return "Closed";
   if (/unlimited/i.test(status)) return "Open";
@@ -44,7 +44,7 @@ function priceRange(amounts: number[], who = "") {
   return low === high ? `$${low.toFixed(2)}${who}` : `From $${low.toFixed(2)}${who} ($${low.toFixed(2)}–$${high.toFixed(2)})`;
 }
 
-function cost(price: ActiveNetActivity["price"], description = "") {
+export function cost(price: ActiveNetActivity["price"], description = "") {
   const estimate = price.estimate_price?.trim() || "";
   // Drop-ins list a fee for each age group. Discounts and non-resident fees are left out.
   const fees = (price.prices || []).flatMap((group) => group.details).filter((line) => /^\$\d/.test(line.price) && !/non-?resident|discount/i.test(line.description));

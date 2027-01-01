@@ -8,8 +8,20 @@ const program = (over: Partial<Program> = {}): Program => ({ tag: "SWIMMING · 5
 const day = (n: number) => new Date(Date.UTC(2026, 11, n, 13));
 const check = (saved: Program[], base: object, now: Program[], n = 1) => checkWatchlist(saved.map(watchedProgram), base as never, alertCatalog(now), day(n));
 
-test("an unchanged program, a new check date and a new space count send nothing", () => {
-  assert.deepEqual(check([program()], {}, [program({ checked: "Dec 9, 2026", tag: "SWIMMING · 2 SPACES" })]).alerts, []);
+test("an unchanged program, a new check date and a small change in spaces send nothing", () => {
+  assert.deepEqual(check([program({ tag: "SWIMMING · 12 SPACES" })], {}, [program({ checked: "Dec 9, 2026", tag: "SWIMMING · 10 SPACES" })]).alerts, []);
+  assert.deepEqual(check([program()], {}, [program({ tag: "SWIMMING · 9 SPACES" })]).alerts, []);
+});
+
+test("few places, the last places, full and open again are each reported once", () => {
+  let list = [watchedProgram(program({ tag: "SWIMMING · 10 SPACES" }))], baselines = {};
+  const news = ["10 SPACES", "7 SPACES", "5 SPACES", "4 SPACES", "6 SPACES", "5 SPACES", "2 SPACES", "3 SPACES", "1 SPACE", "WAITLIST / FULL", "3 SPACES", "12 SPACES", "2 SPACES"].map((spaces, index) => {
+    const result = checkWatchlist(list, baselines, alertCatalog([program({ tag: `SWIMMING · ${spaces}` })]), day(index + 1));
+    list = result.watchlist; baselines = result.baselines;
+    return result.alerts[0]?.changes[0].after;
+  });
+  assert.deepEqual(news, [undefined, undefined, "5 places left", undefined, undefined, undefined, "Only 2 places left", undefined, undefined, "Full or waitlist only", "3 places left", undefined, "Only 2 places left"]);
+  assert.deepEqual(check([program({ tag: "SWIMMING · 10 SPACES" })], {}, [program({ tag: "SWIMMING · 2 SPACES" })]).alerts[0].changes, [{ label: "Availability", before: "10 places left", after: "Only 2 places left" }]);
 });
 
 test("a changed time and price are reported once, even if the browser sends the old copy again", () => {
@@ -21,11 +33,11 @@ test("a changed time and price are reported once, even if the browser sends the 
   assert.deepEqual(check([program()], second.baselines, now, 3).alerts, []);
 });
 
-test("availability reports the status, not the count", () => {
+test("availability is described in plain words", () => {
   assert.equal(availability("SWIMMING · WAITLIST / FULL"), "Full or waitlist only");
   assert.equal(availability("SWIMMING · 0 SPACES"), "Full or waitlist only");
   assert.equal(availability("SWIMMING · CHECK AVAILABILITY"), null);
-  assert.deepEqual(check([program()], {}, [program({ tag: "SWIMMING · FULL" })]).alerts[0].changes, [{ label: "Availability", before: "Spaces available", after: "Full or waitlist only" }]);
+  assert.deepEqual(check([program()], {}, [program({ tag: "SWIMMING · FULL" })]).alerts[0].changes, [{ label: "Availability", before: "5 places left", after: "Full or waitlist only" }]);
 });
 
 test("a detail that disappears and returns is not reported", () => {

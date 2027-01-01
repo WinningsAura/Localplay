@@ -3,7 +3,7 @@ export class EmailDeliveryError extends Error {
   constructor() { super("We couldn’t send the email right now. Please try again later."); }
 }
 
-type EmailMessage = { to: string; subject: string; html: string; text?: string };
+type EmailMessage = { to: string; subject: string; html: string; text?: string; headers?: Record<string, string> };
 
 export async function sendEmail(message: EmailMessage, idempotencyKey?: string) {
   const apiKey = process.env.RESEND_API_KEY;
