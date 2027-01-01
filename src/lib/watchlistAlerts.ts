@@ -71,6 +71,19 @@ function remember(before: WatchedProgram, after: WatchedProgram): WatchedProgram
   return kept;
 }
 
+const changeShownMs = 7 * 24 * 60 * 60_000;
+
+/** The newest details with what they were before, so a saved list can say "8 places left, was 9". */
+function withChanges(before: WatchedProgram, after: WatchedProgram, now: Date): WatchedProgram {
+  const changed = Object.fromEntries(Object.entries(before.changed || {}).filter(([, change]) => now.getTime() - Date.parse(change.at) < changeShownMs)) as NonNullable<WatchedProgram["changed"]>;
+  const was = availability(before.tag), is = availability(after.tag);
+  if (was && is && was !== is) changed.places = { before: was, at: now.toISOString() };
+  for (const field of ["price", "time", "place"] as const) {
+    if (plain(before[field]) !== plain(after[field]) && ![before, after].some((item) => !item[field].trim() || placeholder.test(item[field].trim()))) changed[field] = { before: before[field], at: now.toISOString() };
+  }
+  return { ...after, ...(Object.keys(changed).length ? { changed } : {}) };
+}
+
 type Source = { byId: Map<string, WatchedProgram[]>; byName: Map<string, WatchedProgram[]> };
 /** Sources in order of authority: a program found in one is never compared with a later one. */
 export type AlertCatalog = Source[];
@@ -124,7 +137,7 @@ export function checkWatchlist(watchlist: WatchedProgram[], baselines: AlertBase
       if (changes.length) alerts.push({ program: found, kind: "changed", changes });
       // Kept under both ids, because a browser may still send the id it saved first.
       next[saved.id] = next[found.id] = { program: { ...remember(wanted, found), id: found.id }, source };
-      return found;
+      return withChanges(saved, found, now);
     }
     // Never seen in our lists, such as a one-off search result: its absence says nothing.
     if (!known) return saved;

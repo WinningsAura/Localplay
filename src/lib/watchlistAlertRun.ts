@@ -11,6 +11,7 @@ import { bookingSession, readSavedSessions, withReadings, type Readings } from "
 import { organizerProgramsFrom, publishedPrograms } from "./programCatalog";
 import { weeklyKey } from "./torontoTime";
 import { withOfficialTown } from "./townNames";
+import type { WatchedProgram } from "./watchlist";
 import { alertCatalog, checkWatchlist, mergeAlerts } from "./watchlistAlerts";
 import { readSubscribers, unsubscribeToken, updateSubscribers, type Subscriber } from "./watchlistStore";
 
@@ -33,6 +34,11 @@ async function currentCatalog(readings: Readings) {
   const [listings, discovered] = await Promise.all([readListings(), readDiscoveredPrograms()]);
   // Organizers edit their listings live, so those come first. Search discoveries fill in what is not published.
   return alertCatalog(organizerProgramsFrom(listings), withReadings(publishedPrograms(), readings), (discovered as unknown as Program[]).map(withOfficialTown));
+}
+
+/** The newest details we have for programs saved only in a browser. Nothing about the visitor is kept. */
+export async function latestDetails(programs: WatchedProgram[]) {
+  return checkWatchlist(programs, {}, await currentCatalog(await readDocument(readingsKey, noReadings))).watchlist;
 }
 
 /** Asks the towns' booking sites about the programs people saved, and remembers the answers. */

@@ -40,6 +40,7 @@ export function withReadings(programs: readonly Program[], readings: Readings): 
       ...program, ...(price ? { price } : {}),
       ...(reading.status ? { tag: `${program.tag.split(" · ")[0]} · ${reading.status.toUpperCase()}` } : {}),
       checked: new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Toronto" }).format(at),
+      checkedAt: reading.at,
     };
   });
 }

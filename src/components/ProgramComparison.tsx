@@ -25,6 +25,8 @@ export type Program = {
   emoji: string;
   url: string;
   checked: string;
+  /** When a booking site last confirmed the places, if it was read directly. */
+  checkedAt?: string;
   activity: string;
   province: string;
   municipality: string;
