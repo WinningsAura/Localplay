@@ -15,16 +15,37 @@ const nameKey = (program: Pick<Program, "org" | "title">) => `${plain(program.or
 const plainUrl = (value: string) => value.trim().replace(/\/+$/, "").toLowerCase();
 const placeholder = /^$|^(?:see (?:current|source|official|website)|contact (?:the )?organizer|check |date not provided|not (?:provided|listed))/i;
 
-/** Counts of spaces change constantly, so only the status matters. Null means the listing does not say. */
+const statusOf = (tag: string) => tag.split(" · ").slice(1).join(" · ").trim().toUpperCase();
+
+/** What to tell people about spaces. Null means the listing does not say. */
 export function availability(tag: string) {
-  const status = tag.split(" · ").slice(1).join(" · ").trim().toUpperCase();
+  const status = statusOf(tag);
   if (!status || status.startsWith("CHECK")) return null;
   if (status.includes("CANCEL")) return "Cancelled";
   if (/WAITLIST|FULL|^0 SPACE/.test(status)) return "Full or waitlist only";
   if (status.includes("CLOSED")) return "Registration closed";
   if (status.startsWith("LIMITED")) return "Limited spots";
-  if (/^\d+ SPACE|OPEN/.test(status)) return "Spaces available";
+  const places = Number(status.match(/^(\d+) SPACE/)?.[1]);
+  if (places) return `${places <= 2 ? "Only " : ""}${places} ${places === 1 ? "place" : "places"} left`;
+  if (status.includes("OPEN")) return "Spaces available";
   return status.charAt(0) + status.slice(1).toLowerCase();
+}
+
+/** 0 open, 1 five or fewer places, 2 the last two, 3 cannot register. */
+function pressure(tag: string) {
+  const status = statusOf(tag);
+  if (/CANCEL|WAITLIST|FULL|CLOSED|^0 SPACE/.test(status)) return 3;
+  const places = Number(status.match(/^(\d+) SPACE/)?.[1]);
+  return places ? (places <= 2 ? 2 : places <= 5 ? 1 : 0) : status.startsWith("LIMITED") ? 1 : 0;
+}
+
+/** Counts move all day, so only news worth acting on is reported: few left, last places, full, or open again. */
+function availabilityNews(before: string, after: string) {
+  const was = availability(before), now = availability(after);
+  if (!now || was === now) return false;
+  if (!was) return true;
+  const from = pressure(before), to = pressure(after);
+  return from === 3 || to === 3 || to > from;
 }
 
 export function changesBetween(before: WatchedProgram, after: WatchedProgram): Change[] {
@@ -33,8 +54,7 @@ export function changesBetween(before: WatchedProgram, after: WatchedProgram): C
     // Losing a detail is not news: the new listing just no longer says.
     if (plain(before[field]) !== plain(after[field]) && !placeholder.test(after[field].trim())) changes.push({ label, before: before[field] || "Not listed", after: after[field] });
   }
-  const was = availability(before.tag), now = availability(after.tag);
-  if (now && was !== now) changes.push({ label: "Availability", before: was || "Not listed", after: now });
+  if (availabilityNews(before.tag, after.tag)) changes.push({ label: "Availability", before: availability(before.tag) || "Not listed", after: availability(after.tag)! });
   if (plainUrl(before.url) !== plainUrl(after.url)) changes.push({ label: "Registration page", before: before.url, after: after.url });
   return changes;
 }
@@ -44,6 +64,10 @@ function remember(before: WatchedProgram, after: WatchedProgram): WatchedProgram
   const kept = { ...after };
   for (const field of ["time", "place", "price", "age"] as const) if (placeholder.test(after[field].trim())) kept[field] = before[field];
   if (!availability(after.tag)) kept.tag = before.tag;
+  // One place freed up and taken again, such as 5, 6, 5, is not news twice.
+  const from = pressure(before.tag), to = pressure(after.tag);
+  const places = Number(statusOf(after.tag).match(/^(\d+) SPACE/)?.[1] || Infinity);
+  if (from < 3 && to < from && places < (from === 2 ? 4 : 8)) kept.tag = before.tag;
   return kept;
 }
 

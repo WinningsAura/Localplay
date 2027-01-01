@@ -1,11 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import {
-  normalizeWatchlist,
-  WATCHLIST_STORAGE_KEY,
-  watchedProgram,
-  type WatchedProgram,
-} from "../lib/watchlist";
+import { watchedProgram, type WatchedProgram } from "../lib/watchlist";
+import { availability } from "../lib/watchlistAlerts";
+import { forgetWatchlistState, loadWatchlist, markAllSent, removeSavedProgram, setWeeklySummary, writeLocalWatchlist } from "../lib/watchlistSync";
 import type { Program } from "./ProgramComparison";
 import { recordOutboundClick } from "../lib/outboundClicks";
 
@@ -15,32 +12,17 @@ export default function WatchlistManager() {
   const [consent, setConsent] = useState(false);
   const [verified, setVerified] = useState(false);
   const [maskedEmail, setMaskedEmail] = useState("");
+  const [weekly, setWeekly] = useState(true);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    let local: WatchedProgram[] = [];
-    try {
-      local = normalizeWatchlist(
-        JSON.parse(localStorage.getItem(WATCHLIST_STORAGE_KEY) || "[]"),
-      );
-    } catch {
-      /* Damaged or disabled browser storage is ignored. */
-    }
-
     async function load() {
-      let data: { verified: boolean; email?: string; watchlist?: WatchedProgram[] } = { verified: false };
-      try {
-        const response = await fetch("/api/watchlist", { cache: "no-store" });
-        if (response.ok) data = await response.json();
-      } catch {
-        /* The browser-only watchlist remains usable when sync is unavailable. */
-      }
-      const source = data.verified && data.watchlist?.length
-        ? normalizeWatchlist(data.watchlist)
-        : local;
-      const reconciled = await Promise.all(source.map(async (item) => {
+      const query = new URLSearchParams(window.location.search);
+      const state = await loadWatchlist();
+      // LocalPlay keeps a confirmed list up to date. A list kept only here is refreshed from our listings.
+      const current = state.verified ? state.watchlist : await Promise.all(state.watchlist.map(async (item) => {
         try {
           const response = await fetch(
             `/api/program-catalog?program=${encodeURIComponent(item.id)}&pageSize=1`,
@@ -54,51 +36,32 @@ export default function WatchlistManager() {
         }
       }));
       if (cancelled) return;
-      setItems(reconciled);
-      try {
-        localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(reconciled));
-        window.dispatchEvent(new CustomEvent("localplay:watchlist-updated", { detail: { count: reconciled.length } }));
-      } catch {
-        /* Reading the watchlist still works if browser storage is disabled. */
-      }
-      setVerified(Boolean(data.verified));
-      setMaskedEmail(data.email || "");
-      if (data.verified && JSON.stringify(reconciled) !== JSON.stringify(data.watchlist || [])) {
-        fetch("/api/watchlist", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ watchlist: reconciled }),
-        }).catch(() => undefined);
-      }
+      setItems(current);
+      if (!state.verified) try { writeLocalWatchlist(current); } catch { /* Reading the watchlist still works if browser storage is disabled. */ }
+      setVerified(state.verified);
+      setMaskedEmail(state.email || "");
+      setWeekly(state.weekly !== false);
+      if (query.get("verified") && state.verified) setStatus("Your email is confirmed. Updates are on.");
     }
 
     void load();
     return () => { cancelled = true; };
   }, []);
 
-  async function save(next: WatchedProgram[]) {
+  async function remove(id: string) {
     try {
-      localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(next));
-      window.dispatchEvent(new CustomEvent("localplay:watchlist-updated", { detail: { count: next.length } }));
-    } catch {
-      setStatus("This browser could not save the change. Check its storage or privacy settings.");
-      return;
+      const saved = await removeSavedProgram(id);
+      setItems((current) => current.filter((item) => item.id !== id));
+      setStatus(saved.message);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "We couldn’t remove this right now.");
     }
-    setItems(next);
-    setStatus("Saved on this device.");
-    if (verified) {
-      try {
-        const response = await fetch("/api/watchlist", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ watchlist: next }),
-        });
-        if (!response.ok) throw new Error();
-        setStatus("Saved on this device and synchronized with your verified watchlist.");
-      } catch {
-        setStatus("Saved on this device; server sync failed.");
-      }
-    }
+  }
+
+  async function changeWeekly(next: boolean) {
+    setWeekly(next);
+    try { await setWeeklySummary(next); setStatus(next ? "Weekly summaries are on." : "Weekly summaries are off. You’ll still get updates when something changes."); }
+    catch (error) { setWeekly(!next); setStatus(error instanceof Error ? error.message : "We couldn’t save this right now."); }
   }
 
   async function subscribe(event: React.FormEvent) {
@@ -113,6 +76,8 @@ export default function WatchlistManager() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to subscribe.");
+      markAllSent();
+      forgetWatchlistState();
       setStatus(data.message);
     } catch (error) {
       setStatus(
@@ -124,16 +89,17 @@ export default function WatchlistManager() {
   }
 
   async function unsubscribe() {
-    if (!confirm("Unsubscribe from emails and remove the server watchlist?"))
+    if (!confirm("Stop all LocalPlay emails? Your saved programs stay on this device."))
       return;
     setBusy(true);
     setStatus("");
     try {
       const response = await fetch("/api/watchlist", { method: "DELETE" });
       if (!response.ok) throw new Error("Unable to unsubscribe right now.");
+      forgetWatchlistState();
       setVerified(false);
       setMaskedEmail("");
-      setStatus("Email notifications have been disabled. Your browser watchlist remains available.");
+      setStatus("All emails are off. Your saved programs stay on this device.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Unable to unsubscribe right now.");
     } finally {
@@ -165,6 +131,7 @@ export default function WatchlistManager() {
                 <div>
                   <h2>{item.title}</h2>
                   <p>{item.org}</p>
+                  {availability(item.tag || "") && <strong className="watchPlaces">{availability(item.tag)}</strong>}
                   <small>
                     {item.place} · {item.time} · {item.price}
                   </small>
@@ -187,7 +154,7 @@ export default function WatchlistManager() {
                   </a>
                   <button
                     onClick={() =>
-                      void save(items.filter((row) => row.id !== item.id))
+                      void remove(item.id)
                     }
                   >
                     Remove
@@ -209,21 +176,29 @@ export default function WatchlistManager() {
         ) : verified ? (
           <>
             <p>
-              Notifications are active for <strong>{maskedEmail}</strong>.
-              We check your saved programs once a day and email you only when
-              something changes. Changes you make here are synchronized
-              automatically.
+              Updates are on for <strong>{maskedEmail}</strong>. We email you
+              when places are running out, a full program opens again, or the
+              schedule, price or location changes. New programs you save are
+              added automatically.
             </p>
+            <label className="consent">
+              <input
+                type="checkbox"
+                checked={weekly}
+                onChange={(event) => void changeWeekly(event.target.checked)}
+              />
+              <span>Send me one summary a week</span>
+            </label>
             <button className="dangerLink" onClick={unsubscribe} disabled={busy}>
-              {busy ? "Unsubscribing…" : "Unsubscribe from emails"}
+              {busy ? "Unsubscribing…" : "Unsubscribe from all emails"}
             </button>
           </>
         ) : (
           <form onSubmit={subscribe}>
             <p>
-              Once a day, we compare your saved programs with our listings. We’ll
-              email you when a schedule, price, availability, location, age or
-              registration page changes.
+              We’ll email you when places are running out, a full program opens
+              again, or a schedule, price, location or age changes. You’ll also
+              get one summary a week.
             </p>
             <label>
               Email address
@@ -243,15 +218,15 @@ export default function WatchlistManager() {
                 required
               />
               <span>
-                I agree to receive LocalPlay watchlist updates. I can
-                unsubscribe at any time.
+                I agree to receive LocalPlay emails about my saved programs,
+                including a weekly summary. I can stop them at any time.
               </span>
             </label>
             <button disabled={busy || items.length === 0}>
               {busy ? "Sending…" : "Verify email and enable alerts"}
             </button>
             <small>
-              No password required. The verification link expires in 30 minutes.
+              No password needed. Used this email before? Your programs are added to your earlier ones. The link expires in 30 minutes.
             </small>
           </form>
         )}

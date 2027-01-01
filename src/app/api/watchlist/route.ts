@@ -1,33 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireSameOrigin, text, webUrl } from "../../../lib/security";
-import { readSubscribers, subscriberBySession, updateSubscribers } from "../../../lib/watchlistStore";
-import type { WatchedProgram } from "../../../lib/watchlist";
+import { requireSameOrigin } from "../../../lib/security";
+import { cleanPrograms } from "../../../lib/watchlistInput";
+import { addPrograms, maximumWatched, readSubscribers, removeProgram, subscriberBySession, updateSubscribers, watchlistCookie, watchlistCookieOptions, type Subscriber } from "../../../lib/watchlistStore";
 
-async function current(request: NextRequest) {
-  const items = await readSubscribers();
-  return { items, subscriber: subscriberBySession(items, request.cookies.get("localplay_watchlist")?.value) };
-}
+const noStore = { headers: { "Cache-Control": "private, no-store" } };
+const view = (subscriber: Subscriber) => ({ verified: true, email: subscriber.email.replace(/^(.{2}).*(@.*)$/, "$1***$2"), weekly: !subscriber.weeklyOff, watchlist: subscriber.watchlist });
+
 export async function GET(request: NextRequest) {
-  const { subscriber } = await current(request);
-  return subscriber ? NextResponse.json({ verified: true, email: subscriber.email.replace(/^(.{2}).*(@.*)$/, "$1***$2"), watchlist: subscriber.watchlist }) : NextResponse.json({ verified: false, watchlist: [] });
+  const raw = request.cookies.get(watchlistCookie)?.value;
+  const subscriber = raw ? subscriberBySession(await readSubscribers(), raw) : undefined;
+  if (!subscriber) return NextResponse.json({ verified: false, watchlist: [] }, noStore);
+  const response = NextResponse.json(view(subscriber), noStore);
+  // Every visit keeps this browser recognized for another year.
+  response.cookies.set(watchlistCookie, raw!, watchlistCookieOptions);
+  return response;
 }
-export async function PUT(request: NextRequest) {
+
+/** Adds or removes single programs, so a browser with an old or empty list can never erase the others. */
+export async function POST(request: NextRequest) {
   const originError = requireSameOrigin(request); if (originError) return originError;
-  const body = await request.json();
-  if (!Array.isArray(body.watchlist) || body.watchlist.length > 100) return NextResponse.json({ error: "Invalid watchlist." }, { status: 400 });
+  const raw = request.cookies.get(watchlistCookie)?.value;
+  const unknown = () => NextResponse.json({ error: "Confirm your email first." }, { status: 401, ...noStore });
+  if (!raw) return unknown();
   try {
-    const watchlist = body.watchlist.map((value: Record<string, unknown>): WatchedProgram => ({ id: text(value.id, 100, true), title: text(value.title, 200, true), org: text(value.org, 200, true), place: text(value.place, 300), time: text(value.time, 1000), age: text(value.age, 200), price: text(value.price, 100), url: webUrl(value.url), tag: text(value.tag, 100), checked: text(value.checked, 100) }));
-    const raw = request.cookies.get("localplay_watchlist")?.value; let found = false;
-    await updateSubscribers((items) => { const subscriber = subscriberBySession(items, raw); if (!subscriber) return items; subscriber.watchlist = watchlist; found = true; return items; });
-    if (!found) return NextResponse.json({ error: "Verify your email first." }, { status: 401 });
-    return NextResponse.json({ ok: true });
-  } catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid watchlist." }, { status: 400 }); }
+    const body = await request.json() as { add?: unknown; remove?: unknown; weekly?: unknown };
+    const add = body.add === undefined ? [] : cleanPrograms(body.add);
+    const remove = typeof body.remove === "string" ? body.remove.slice(0, 100) : "";
+    let found: Subscriber | undefined; let left = 0;
+    await updateSubscribers((items) => {
+      found = subscriberBySession(items, raw);
+      if (!found) return items;
+      left = addPrograms(found, add);
+      if (remove) removeProgram(found, remove);
+      if (typeof body.weekly === "boolean") found.weeklyOff = !body.weekly;
+      return items;
+    });
+    if (!found) return unknown();
+    if (left) return NextResponse.json({ error: `You can save up to ${maximumWatched} programs. Remove one to add another.`, ...view(found) }, { status: 409, ...noStore });
+    return NextResponse.json(view(found), noStore);
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid watchlist." }, { status: 400, ...noStore });
+  }
 }
+
 export async function DELETE(request: NextRequest) {
   const originError = requireSameOrigin(request); if (originError) return originError;
-  const raw = request.cookies.get("localplay_watchlist")?.value;
+  const raw = request.cookies.get(watchlistCookie)?.value;
   await updateSubscribers((items) => { const subscriber = subscriberBySession(items, raw); return subscriber ? items.filter((item) => item.id !== subscriber.id) : items; });
   const response = NextResponse.json({ ok: true });
-  response.cookies.delete("localplay_watchlist");
+  response.cookies.delete(watchlistCookie);
   return response;
 }

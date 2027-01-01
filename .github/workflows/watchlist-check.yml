@@ -1,0 +1,21 @@
+name: Check saved programs
+
+# Asks the live site to check the programs visitors saved. It holds no secrets and prints nothing about anyone.
+# GitHub often starts scheduled jobs late, so this is a backup for the Cloudflare timer.
+on:
+  schedule:
+    - cron: "9,39 0-3,11-23 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: watchlist-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl --silent --show-error --fail --max-time 90 -X POST https://www.localplay.ca/api/watchlist/check

@@ -92,12 +92,12 @@ try {
   });
   await db.query("UPDATE localplay_documents SET value = $2::jsonb, updated_at = NOW() WHERE key = $1", ["watchlist-subscribers", JSON.stringify(subscribers)]);
   const watchCookie = `localplay_watchlist=${rawSession}`;
-  const watchPut = await request("/api/watchlist", {
-    method: "PUT", headers: { "content-type": "application/json", origin: base, cookie: watchCookie }, body: JSON.stringify({ watchlist: [program] }),
+  const watchSave = await request("/api/watchlist", {
+    method: "POST", headers: { "content-type": "application/json", origin: base, cookie: watchCookie }, body: JSON.stringify({ add: [program] }),
   });
-  assert(watchPut.response.ok, "synchronized watchlist write", `${watchPut.response.status} ${watchPut.data.error || ""}`);
+  assert(watchSave.response.ok, "synchronized watchlist write", `${watchSave.response.status} ${watchSave.data.error || ""}`);
   const watchGet = await request("/api/watchlist", { headers: { cookie: watchCookie } });
-  assert(watchGet.data.verified && watchGet.data.watchlist?.[0]?.id === program.id, "synchronized watchlist read");
+  assert(watchGet.data.verified && watchGet.data.watchlist?.[0]?.title === program.title, "synchronized watchlist read");
   const watchDelete = await request("/api/watchlist", { method: "DELETE", headers: { origin: base, cookie: watchCookie } });
   assert(watchDelete.response.ok, "synchronized watchlist delete");
 

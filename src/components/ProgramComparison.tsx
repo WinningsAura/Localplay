@@ -1,5 +1,6 @@
 "use client";
 
+import { loadWatchlist, removeSavedProgram, saveProgram } from "../lib/watchlistSync";
 import { useEffect, useRef, useState } from "react";
 import {
   normalizeWatchlist,
@@ -49,6 +50,7 @@ export default function ProgramComparison({
   const compareLimit = 4;
   const [watchlist, setWatchlist] = useState<WatchedProgram[]>([]);
   const [watchlistMessage, setWatchlistMessage] = useState("");
+  const [needsEmail, setNeedsEmail] = useState(false);
   const [visibleCount, setVisibleCount] = useState(20);
   const atLimit = selected.length >= compareLimit;
   const analyticsWritesEnabled = process.env.NEXT_PUBLIC_LOCALPLAY_ANALYTICS_WRITES_ENABLED === "1";
@@ -113,6 +115,8 @@ export default function ProgramComparison({
       } catch {
         setWatchlist([]);
       }
+      // Someone with alerts sees the list LocalPlay keeps, even if this browser lost its copy.
+      loadWatchlist().then((state) => { if (state.verified) setWatchlist(state.watchlist); }).catch(() => undefined);
     });
     // The component is remounted when filters change; reconcile once per mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -134,35 +138,38 @@ export default function ProgramComparison({
     };
   }, []);
 
-  function toggleWatchlist(program: Program) {
+  useEffect(() => {
+    if (!watchlistMessage) return;
+    // On a phone the message can cover the button that was just tapped.
+    const timer = setTimeout(() => setWatchlistMessage(""), 10_000);
+    return () => clearTimeout(timer);
+  }, [watchlistMessage, watchlist]);
+
+  async function toggleWatchlist(program: Program) {
     const watched = watchedProgram(program);
     const adding = !watchlist.some((item) => item.id === watched.id);
-    const next = adding
-      ? [...watchlist, watched]
-      : watchlist.filter((item) => item.id !== watched.id);
+    const before = watchlist;
+    setWatchlist(adding ? [...before, watched] : before.filter((item) => item.id !== watched.id));
+    setNeedsEmail(false);
     try {
-      localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify(next));
-      window.dispatchEvent(new CustomEvent("localplay:watchlist-updated", { detail: { count: next.length } }));
-    } catch {
-      setWatchlistMessage("This browser could not save your watchlist. Check its storage or privacy settings.");
+      const saved = adding ? await saveProgram(watched) : await removeSavedProgram(watched.id);
+      setWatchlist(saved.items);
+      setWatchlistMessage(saved.message);
+      setNeedsEmail(adding && !saved.verified);
+    } catch (error) {
+      setWatchlist(before);
+      setWatchlistMessage(adding ? "This browser could not save your watchlist. Check its storage or privacy settings." : error instanceof Error ? error.message : "We couldn’t remove this right now.");
       return;
     }
-    setWatchlist(next);
-    setWatchlistMessage(adding ? "Saved to this device." : "Removed from this device.");
     emitProductEvent(adding ? "watchlist_item_added" : "watchlist_item_removed", { entityId: watched.id, surface: "results" });
     if (adding) recordDemand("watchlist", program);
     if (analyticsWritesEnabled) {
       fetch("/api/program-interest", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "watchlist", programs: next }),
+        body: JSON.stringify({ action: "watchlist", programs: adding ? [...before, watched] : before.filter((item) => item.id !== watched.id) }),
       }).catch(() => undefined);
     }
-    fetch("/api/watchlist", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ watchlist: next }),
-    }).catch(() => undefined);
   }
 
   function toggle(index: number) {
@@ -274,6 +281,7 @@ export default function ProgramComparison({
       {watchlistMessage && (
         <p className="watchStatus programWatchStatus" role="status">
           {watchlistMessage}
+          {needsEmail && <>{" "}<a href="/watchlist">Get updates by email</a></>}
         </p>
       )}
       {visibleCount < programs.length && (

@@ -5437,7 +5437,9 @@ footer {
   background: var(--blue);
   color: #fff;
 }
-.programWatchStatus { margin: 14px 0 0; }
+/* Stays in view, because the card that was tapped can be far from the end of the list. */
+.programWatchStatus { position: sticky; z-index: 19; bottom: 18px; margin: 14px 0 0; padding: 14px 16px; border: 1px solid #c3cff5; box-shadow: 0 10px 30px #101b2e26; font-size: 16px; font-weight: 600; }
+@media (max-width: 800px) { .programWatchStatus { bottom: 104px; } }
 @media (max-width: 600px) {
   .locationPermission { align-items: stretch; flex-direction: column; }
   .locationPermission button { width: 100%; }
@@ -5567,4 +5569,45 @@ footer {
     font-size: clamp(14.5px, 1.45vw, 16px);
     letter-spacing: -0.1px;
   }
+}
+
+/* Pages opened from a watchlist email. */
+.emailAction {
+  max-width: 600px;
+  margin: 48px auto 96px;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.emailAction h1 {
+  margin: 8px 0 12px;
+  font-size: 32px;
+  line-height: 1.2;
+}
+.emailAction p {
+  font-size: 17px;
+  line-height: 1.55;
+}
+.emailAction button {
+  margin: 8px 0;
+  padding: 16px 24px;
+  border-radius: 12px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+.emailAction button:disabled {
+  opacity: 0.6;
+}
+.emailAction a,
+.programWatchStatus a {
+  color: var(--blue);
+  font-weight: 700;
+}
+.watchPlaces {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 15px;
 }

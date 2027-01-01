@@ -28,10 +28,10 @@ const sections: { title: string; questions: { question: string; answer: ReactNod
   {
     title: "Saved programs and email alerts",
     questions: [
-      { question: "How do I save a program?", answer: <p>Save it from the search results, then find it under <Link href="/watchlist">Saved</Link>. You do not need an account. Saved programs stay in the browser you used, unless you turn on email alerts.</p> },
-      { question: "How do email alerts work?", answer: <p>Enter your email on the <Link href="/watchlist">Saved</Link> page and click the link we send you within 30 minutes. We then compare your saved programs with our listings once a day and email you only when something changes. An alert can arrive only after our listing is updated, so do not rely on it for deadlines.</p> },
+      { question: "How do I save a program?", answer: <p>Save it from the search results, then find it under <Link href="/watchlist">Saved</Link>. You do not need an account. Without email alerts, saved programs stay in the browser you used. With them, LocalPlay keeps your list, and programs you add later are included automatically.</p> },
+      { question: "How do email alerts work?", answer: <p>Enter your email on the <Link href="/watchlist">Saved</Link> page and click the link we send you within 30 minutes. We email you when places are running out, a full program opens again, or the schedule, price or location changes, and send one summary a week. Where a town’s booking site allows it, we check saved programs through the day. Others are checked less often, so do not rely on an alert for deadlines. On a new device, enter the same email and confirm once: your lists are joined.</p> },
       { question: "I did not get the confirmation email. What should I do?", answer: <p>Check your spam folder and that your address is spelled correctly, then try again. If it still does not arrive, <Link href="/contact">contact us</Link>.</p> },
-      { question: "How do I stop the emails?", answer: <p>Click <strong>Unsubscribe</strong> in any alert, or use the button on the <Link href="/watchlist">Saved</Link> page in the browser where you confirmed your email.</p> },
+      { question: "How do I stop the emails?", answer: <p>To stop one program, use its <strong>Remove</strong> button in any email or on the <Link href="/watchlist">Saved</Link> page. To stop everything, choose <strong>Unsubscribe from all</strong> at the bottom of any email. You can also turn off only the weekly summary.</p> },
     ],
   },
   {
