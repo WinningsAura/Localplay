@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { watchedProgram, type WatchedProgram } from "../lib/watchlist";
+import type { WatchedProgram } from "../lib/watchlist";
 import { availability } from "../lib/watchlistAlerts";
-import { forgetWatchlistState, loadWatchlist, markAllSent, removeSavedProgram, setWeeklySummary, writeLocalWatchlist } from "../lib/watchlistSync";
-import type { Program } from "./ProgramComparison";
+import { forgetWatchlistState, latestWatchlist, markAllSent, removeSavedProgram, setWeeklySummary } from "../lib/watchlistSync";
+import { changeNotes, checkedText } from "../lib/watchlistText";
 import { recordOutboundClick } from "../lib/outboundClicks";
+
+const refreshMs = 2 * 60_000;
 
 export default function WatchlistManager() {
   const [items, setItems] = useState<WatchedProgram[]>([]);
@@ -18,34 +20,25 @@ export default function WatchlistManager() {
 
   useEffect(() => {
     let cancelled = false;
-    async function load() {
-      const query = new URLSearchParams(window.location.search);
-      const state = await loadWatchlist();
-      // LocalPlay keeps a confirmed list up to date. A list kept only here is refreshed from our listings.
-      const current = state.verified ? state.watchlist : await Promise.all(state.watchlist.map(async (item) => {
-        try {
-          const response = await fetch(
-            `/api/program-catalog?program=${encodeURIComponent(item.id)}&pageSize=1`,
-            { cache: "no-store" },
-          );
-          if (!response.ok) return item;
-          const catalog: { items?: Program[] } = await response.json();
-          return catalog.items?.[0] ? watchedProgram(catalog.items[0]) : item;
-        } catch {
-          return item;
-        }
-      }));
+    let loadedAt = 0;
+    async function load(first = false) {
+      loadedAt = Date.now();
+      const state = await latestWatchlist();
       if (cancelled) return;
-      setItems(current);
-      if (!state.verified) try { writeLocalWatchlist(current); } catch { /* Reading the watchlist still works if browser storage is disabled. */ }
+      if (!state) { if (first) void load(true); return; }
+      setItems(state.watchlist);
       setVerified(state.verified);
       setMaskedEmail(state.email || "");
       setWeekly(state.weekly !== false);
-      if (query.get("verified") && state.verified) setStatus("Your email is confirmed. Updates are on.");
+      if (first && state.verified && new URLSearchParams(window.location.search).get("verified")) setStatus("Your email is confirmed. Updates are on.");
     }
+    // Keeps an open page current, and catches up at once when someone comes back to it.
+    const timer = setInterval(() => { if (!document.hidden) void load(); }, refreshMs);
+    const back = () => { if (!document.hidden && Date.now() - loadedAt > 30_000) void load(); };
+    document.addEventListener("visibilitychange", back);
 
-    void load();
-    return () => { cancelled = true; };
+    void load(true);
+    return () => { cancelled = true; clearInterval(timer); document.removeEventListener("visibilitychange", back); };
   }, []);
 
   async function remove(id: string) {
@@ -131,10 +124,12 @@ export default function WatchlistManager() {
                 <div>
                   <h2>{item.title}</h2>
                   <p>{item.org}</p>
-                  {availability(item.tag || "") && <strong className="watchPlaces">{availability(item.tag)}</strong>}
+                  {availability(item.tag || "") && <strong className="watchPlaces">{availability(item.tag)}{changeNotes(item).places && <span>, {changeNotes(item).places}</span>}</strong>}
+                  {changeNotes(item).other.map((note) => <p className="watchChange" key={note}>{note}</p>)}
                   <small>
                     {item.place} · {item.time} · {item.price}
                   </small>
+                  {checkedText(item) && <small className="watchChecked">{checkedText(item)}</small>}
                 </div>
                 <div>
                   <a

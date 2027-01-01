@@ -82,3 +82,16 @@ test("waiting news is joined, and dropped when the change was reversed", () => {
   const back = checkWatchlist(up.watchlist, up.baselines, alertCatalog([program()]), day(2));
   assert.deepEqual(mergeAlerts(up.alerts, back.alerts), []);
 });
+
+test("the saved list shows every move in places and what it was before", () => {
+  const first = check([program({ tag: "SWIMMING · 9 SPACES" })], {}, [program({ tag: "SWIMMING · 8 SPACES", price: "$80.00" })]);
+  assert.match(first.watchlist[0].tag, /8 SPACES/);
+  assert.equal(first.watchlist[0].changed?.places?.before, "9 places left");
+  assert.equal(first.watchlist[0].changed?.price?.before, program().price);
+  // Nothing new keeps the note, a week later it goes, and a detail that disappears is not a change.
+  const again = (list: typeof first.watchlist, now: Date, change = {}) => checkWatchlist(list, {}, alertCatalog([program({ tag: "SWIMMING · 8 SPACES", price: "$80.00", ...change })]), now).watchlist[0];
+  const at = Date.parse(first.watchlist[0].changed!.places!.at);
+  assert.equal(again(first.watchlist, new Date(at + 3_600_000)).changed?.places?.before, "9 places left");
+  assert.equal(again(first.watchlist, new Date(at + 8 * 86_400_000)).changed, undefined);
+  assert.equal(again([{ ...first.watchlist[0], changed: undefined }], new Date(at), { tag: "SWIMMING · CHECK AVAILABILITY", price: "See current fee" }).changed, undefined);
+});
