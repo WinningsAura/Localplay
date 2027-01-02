@@ -73,7 +73,10 @@ export function tavilySearchLimit() {
 
 export const readProviderUsage = () => readDocument<DiscoveryUsage>(usageKey, emptyUsage);
 
-/** Counts a request before it is sent, so failed requests count too. A ceiling can only lower the monthly limit. */
+/** The most searches a day for each provider once the administrator runs them. Automatic searches keep the lower limit. */
+const adminDailyLimit = 50;
+
+/** Counts a request before it is sent, so failed requests count too. Only administrator searches pass a ceiling, which can only lower the monthly limit. */
 export async function reserveProviderUsage(provider: DiscoveryProvider, amount = 1, ceiling = Infinity) {
   let allowed = false;
   const limits = providerLimits();
@@ -99,7 +102,7 @@ export async function reserveProviderUsage(provider: DiscoveryProvider, amount =
     const dailyField = provider === "google" ? "googleRequestsToday" : "tavilyCreditsToday";
     if (provider === "tavily" && process.env.LOCALPLAY_TAVILY_PAUSED_MONTH === month) return normalized;
     const limit = Math.min(limits[provider], ceiling);
-    const dailyLimit = provider === "google" ? limits.googleDaily : limits.tavilyDaily;
+    const dailyLimit = Number.isFinite(ceiling) ? adminDailyLimit : provider === "google" ? limits.googleDaily : limits.tavilyDaily;
     if (normalized[field] + amount > limit || normalized[dailyField] + amount > dailyLimit) return normalized;
     allowed = true;
     return { ...normalized, [field]: normalized[field] + amount, [dailyField]: normalized[dailyField] + amount, updatedAt: new Date().toISOString() };
