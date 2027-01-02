@@ -264,8 +264,9 @@
     "address": "450 Holland St W, Suite 5-333, Bradford",
     "province": "Ontario",
     "municipality": "Bradford West Gwillimbury",
-    "phone": "",
-    "website": "https://ssbasketball.ca/"
+    "phone": "833-466-7723",
+    "website": "https://ssbasketball.ca/",
+    "updatedAt": "2027-01-02T04:36:50.011Z"
   },
   {
     "id": "bradford-minor-baseball",
@@ -1137,9 +1138,10 @@
     "province": "Ontario",
     "municipality": "Bradford West Gwillimbury",
     "postalCode": "",
-    "phone": "",
+    "phone": "647-297-3553",
     "website": "https://bmskarate.com/",
-    "source": "Official organization or municipal club directory — verify with provider"
+    "source": "Official organization or municipal club directory — verify with provider",
+    "updatedAt": "2027-01-02T04:36:50.011Z"
   },
   {
     "id": "ca56158a-a646-4435-8a17-ad04b53d33e4",
@@ -1151,9 +1153,10 @@
     "province": "Ontario",
     "municipality": "Bradford West Gwillimbury",
     "postalCode": "",
-    "phone": "",
+    "phone": "905-775-3888",
     "website": "https://paradigmmartialarts.com/",
-    "source": "Official organization or municipal club directory — verify with provider"
+    "source": "Official organization or municipal club directory — verify with provider",
+    "updatedAt": "2027-01-02T04:36:50.011Z"
   },
   {
     "id": "1b9209c6-600d-41fa-8814-652332d56abe",
@@ -1179,9 +1182,10 @@
     "province": "Ontario",
     "municipality": "Bradford West Gwillimbury",
     "postalCode": "",
-    "phone": "",
+    "phone": "905-775-4961",
     "website": "https://genesisgymnastics.ca/",
-    "source": "Official organization or municipal club directory — verify with provider"
+    "source": "Official organization or municipal club directory — verify with provider",
+    "updatedAt": "2027-01-02T04:36:50.011Z"
   },
   {
     "id": "56b12d02-0548-4e51-8406-40cdfeb3411d",
@@ -4378,61 +4382,10 @@
     "source": "Online discovery — verify with provider"
   },
   {
-    "id": "4465ed5d-11ea-4463-a1c6-d83f6c8cde98",
-    "sourceSubmissionId": "online-discovery",
-    "icon": "🥋",
-    "name": "Paradigm Martial Arts",
-    "activity": "Martial Arts",
-    "address": "Bradford",
-    "province": "Ontario",
-    "municipality": "Bradford",
-    "postalCode": "",
-    "phone": "",
-    "website": "https://paradigmmartialarts.com/summer-camp-bradford/",
-    "region": "Simcoe County",
-    "latitude": 44.1143279,
-    "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
-  },
-  {
-    "id": "0b938e3e-d9f2-4bfc-9d65-f1de85d94079",
-    "sourceSubmissionId": "online-discovery",
-    "icon": "🏒",
-    "name": "Sports & Recreation Bradford Ontario",
-    "activity": "Hockey",
-    "address": "Bradford",
-    "province": "Ontario",
-    "municipality": "Bradford",
-    "postalCode": "",
-    "phone": "",
-    "website": "https://www.bwglife.ca/guides/sports-recreation-bradford-ontario",
-    "region": "Simcoe County",
-    "latitude": 44.1143279,
-    "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
-  },
-  {
-    "id": "dd5a81c0-82a8-4ec4-baac-839dd14d6ae4",
-    "sourceSubmissionId": "online-discovery",
-    "icon": "🏕️",
-    "name": "Town of Bradford West Gwillimbury",
-    "activity": "Camps",
-    "address": "Bradford",
-    "province": "Ontario",
-    "municipality": "Bradford",
-    "postalCode": "",
-    "phone": "",
-    "website": "https://www.townofbwg.com/recreation-culture/bwg-leisure-centre/recreation-programs-and-camps/camps/",
-    "region": "Simcoe County",
-    "latitude": 44.1143279,
-    "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
-  },
-  {
     "id": "befb6558-6a22-4f9d-b8c3-b9b16a29e972",
     "sourceSubmissionId": "online-discovery",
     "icon": "💃🕺",
-    "name": "Dance Classes in Bradford",
+    "name": "District 905 Dance Studio",
     "activity": "Dance",
     "address": "Bradford",
     "province": "Ontario",
@@ -4443,47 +4396,32 @@
     "region": "Simcoe County",
     "latitude": 44.1143279,
     "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
-  },
-  {
-    "id": "a06a53ec-52ed-4b33-94ef-e66bcab8dd07",
-    "sourceSubmissionId": "online-discovery",
-    "icon": "🏊",
-    "name": "Gyms & sports facilities in Bradford, ON",
-    "activity": "Swimming",
-    "address": "Bradford",
-    "province": "Ontario",
-    "municipality": "Bradford",
-    "postalCode": "",
-    "phone": "",
-    "website": "https://www.findglocal.com/CA/Bradford-ON/31370-3",
-    "region": "Simcoe County",
-    "latitude": 44.1143279,
-    "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
+    "source": "Online discovery — verify with provider",
+    "updatedAt": "2027-01-02T04:36:50.012Z"
   },
   {
     "id": "edbf7b35-127a-4f08-8104-eee1cd936ea0",
     "sourceSubmissionId": "online-discovery",
     "icon": "🥋",
-    "name": "Karate Classes in Bradford and Vaughan, ON",
+    "name": "Geminos Dojo",
     "activity": "Martial Arts",
     "address": "Bradford",
     "province": "Ontario",
     "municipality": "Bradford",
     "postalCode": "",
-    "phone": "",
+    "phone": "647-472-4640",
     "website": "https://www.geminosdojo.com/",
     "region": "Simcoe County",
     "latitude": 44.1143279,
     "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
+    "source": "Online discovery — verify with provider",
+    "updatedAt": "2027-01-02T04:36:50.012Z"
   },
   {
     "id": "17258fdf-8e51-4726-a6c4-a709f712f636",
     "sourceSubmissionId": "online-discovery",
     "icon": "🎨",
-    "name": "Bradford ON",
+    "name": "We Craft!",
     "activity": "Arts",
     "address": "Bradford",
     "province": "Ontario",
@@ -4494,7 +4432,8 @@
     "region": "Simcoe County",
     "latitude": 44.1143279,
     "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
+    "source": "Online discovery — verify with provider",
+    "updatedAt": "2027-01-02T04:36:50.012Z"
   },
   {
     "id": "df8508e2-d67e-4ba4-aa2e-be6edd68385c",
@@ -4514,55 +4453,22 @@
     "source": "Online discovery — verify with provider"
   },
   {
-    "id": "cd8a9186-6e37-42fb-9fee-927b5cca8bda",
-    "sourceSubmissionId": "online-discovery",
-    "icon": "🥋",
-    "name": "bmskarate.com",
-    "activity": "Martial Arts",
-    "address": "Bradford",
-    "province": "Ontario",
-    "municipality": "Bradford",
-    "postalCode": "",
-    "phone": "",
-    "website": "https://bmskarate.com/programs/",
-    "region": "Simcoe County",
-    "latitude": 44.1143279,
-    "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
-  },
-  {
     "id": "f381b5ab-e584-4a3c-9e91-ad9f2036a7e7",
     "sourceSubmissionId": "online-discovery",
     "icon": "🎵",
-    "name": "Our Academy",
+    "name": "Bradford Academy of Music",
     "activity": "Music",
     "address": "Bradford",
     "province": "Ontario",
     "municipality": "Bradford",
     "postalCode": "",
-    "phone": "",
-    "website": "https://www.bradfordacademyofmusic.com/our-academy/",
+    "phone": "905-775-6603",
+    "website": "https://www.bradfordacademyofmusic.com/",
     "region": "Simcoe County",
     "latitude": 44.1143279,
     "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
-  },
-  {
-    "id": "ac26e5fb-391e-4b69-9594-9ac309857c2a",
-    "sourceSubmissionId": "online-discovery",
-    "icon": "🏕️",
-    "name": "Brad Bradford for Mayor of Toronto",
-    "activity": "Camps",
-    "address": "Bradford",
-    "province": "Ontario",
-    "municipality": "Bradford",
-    "postalCode": "",
-    "phone": "",
-    "website": "https://bradford26.ca/",
-    "region": "Simcoe County",
-    "latitude": 44.1143279,
-    "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
+    "source": "Online discovery — verify with provider",
+    "updatedAt": "2027-01-02T04:36:50.012Z"
   },
   {
     "id": "bcaa31d9-6b0b-48ce-9450-84c16e4e7724",
@@ -4575,26 +4481,11 @@
     "municipality": "Bradford",
     "postalCode": "",
     "phone": "",
-    "website": "https://canadadances.ca/business/bradford-school-of-dance-bradford",
+    "website": "https://www.bradfordschoolofdance.com/",
     "latitude": 44.1143279,
     "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
-  },
-  {
-    "id": "46928340-9eb1-4575-98fb-a36b6573a487",
-    "sourceSubmissionId": "online-discovery",
-    "icon": "🥋",
-    "name": "Best Martial Arts School in Bradford, ON",
-    "activity": "Music and Arts",
-    "address": "Bradford",
-    "province": "Ontario",
-    "municipality": "Bradford",
-    "postalCode": "",
-    "phone": "",
-    "website": "https://canada.chamberofcommerce.com/business-directory/ontario/bradford/sports-recreation/combat-sports/martial-arts-school/",
-    "latitude": 44.1143279,
-    "longitude": -79.5647069,
-    "source": "Online discovery — verify with provider"
+    "source": "Online discovery — verify with provider",
+    "updatedAt": "2027-01-02T04:36:50.012Z"
   },
   {
     "id": "c56774d7-12df-4fbc-a955-6271dea5e2b1",
