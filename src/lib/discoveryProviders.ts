@@ -207,6 +207,27 @@ export async function searchTavily(location: string, province: string, activity:
   return { results, cached: false, limited: false };
 }
 
+/** One basic search, one credit, never retried. Domains keep it to the businesses' own sites. */
+export async function searchTavilyPages(query: string, domains: string[], ceiling: number) {
+  if (!process.env.TAVILY_API_KEY) return { results: [], limited: false, unavailable: true };
+  if (!(await reserveProviderUsage("tavily", 1, ceiling)).allowed) return { results: [], limited: true };
+  const response = await fetch("https://api.tavily.com/search", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.TAVILY_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      query, search_depth: "basic", topic: "general", max_results: 10, include_answer: false, include_images: false, include_raw_content: "markdown",
+      ...(domains.length ? { include_domains: domains } : {}),
+    }),
+    signal: AbortSignal.timeout(25_000),
+  });
+  const data = await response.json() as TavilyResponse;
+  if (!response.ok) throw new Error(`Tavily returned ${response.status}.`);
+  return {
+    results: (data.results || []).map((item) => ({ title: String(item.title || "").trim(), url: String(item.url || "").trim(), content: String(item.content || "").trim(), rawContent: String(item.raw_content || "").slice(0, 20_000).trim(), score: Number(item.score || 0) })).filter((item) => trustedWebUrl(item.url)),
+    limited: false,
+  };
+}
+
 function configuredInteger(name: string, fallback: number, maximum: number) {
   const parsed = Number(process.env[name]);
   return Number.isFinite(parsed) && parsed >= 1 ? Math.min(maximum, Math.floor(parsed)) : fallback;

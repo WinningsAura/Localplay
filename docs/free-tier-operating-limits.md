@@ -37,6 +37,7 @@ Code enforces these maximums even when environment variables request more:
 - Tavily: 25 credits/day and 750 credits/month.
 
 - Google searches run by an administrator (`/api/admin/google-search`): off until `LOCALPLAY_GOOGLE_SEARCH_LIMIT` is set, then at most that many a month, never above 100. They share the 25 a day above, never use Tavily, and need none of the opt-ins below.
+- Tavily searches run by an administrator (`/api/admin/tavily-search`): off until `LOCALPLAY_TAVILY_SEARCH_LIMIT` is set to a monthly total of up to 100 credits. Each search costs one credit, is counted before it is sent and is never retried.
 
 These count only requests sent by this site. A daily quota in Google Cloud is the only limit that covers every use of the key.
 
