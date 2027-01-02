@@ -66,6 +66,11 @@ export function googleSearchLimit() {
   return cappedPositiveInteger(process.env.LOCALPLAY_GOOGLE_SEARCH_LIMIT, 0, 100);
 }
 
+/** The same for Tavily. One basic search costs one credit. */
+export function tavilySearchLimit() {
+  return cappedPositiveInteger(process.env.LOCALPLAY_TAVILY_SEARCH_LIMIT, 0, 100);
+}
+
 export const readProviderUsage = () => readDocument<DiscoveryUsage>(usageKey, emptyUsage);
 
 /** Counts a request before it is sent, so failed requests count too. A ceiling can only lower the monthly limit. */
